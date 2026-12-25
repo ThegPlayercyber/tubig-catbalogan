@@ -211,8 +211,9 @@ export function WaterStoreProvider({ children }) {
         deliveryHistory: Array.isArray(remoteState.deliveryHistory)
           ? remoteState.deliveryHistory
           : prev.deliveryHistory,
-        devicePings:
-          remoteState.devicePings && typeof remoteState.devicePings === 'object'
+        devicePings: fromCloud
+          ? prev.devicePings
+          : remoteState.devicePings && typeof remoteState.devicePings === 'object'
             ? remoteState.devicePings
             : prev.devicePings,
         dmaZones: Array.isArray(remoteState.dmaZones)
@@ -222,8 +223,9 @@ export function WaterStoreProvider({ children }) {
         tickets: Array.isArray(remoteState.tickets)
           ? remoteState.tickets
           : prev.tickets,
-        deliveryVotes:
-          remoteState.deliveryVotes && typeof remoteState.deliveryVotes === 'object'
+        deliveryVotes: fromCloud
+          ? prev.deliveryVotes
+          : remoteState.deliveryVotes && typeof remoteState.deliveryVotes === 'object'
             ? remoteState.deliveryVotes
             : prev.deliveryVotes,
         lastSyncedAt: remoteState.lastSyncedAt || prev.lastSyncedAt,
@@ -1191,11 +1193,44 @@ export function WaterStoreProvider({ children }) {
     [state.tanks, isOnline, updateTankLevelWithPin, submitLeakTicket]
   );
 
+  const refreshFromCloud = useCallback(async () => {
+    const nowIso = new Date().toISOString();
+    if (!isSupabaseConfigured()) {
+      setState((prev) => ({ ...prev, lastSyncedAt: nowIso }));
+      return { ok: true, source: 'local' };
+    }
+    const remote = await fetchRemoteSupabaseState();
+    if (remote && Array.isArray(remote.schedules) && Array.isArray(remote.fleet)) {
+      skipNextBroadcastRef.current = true;
+      skipNextRemotePushRef.current = true;
+      setState((prev) => ({
+        ...prev,
+        schedules: remote.schedules,
+        fleet: remote.fleet,
+        requests: Array.isArray(remote.requests) ? remote.requests : prev.requests,
+        deliveryHistory: Array.isArray(remote.deliveryHistory)
+          ? remote.deliveryHistory
+          : prev.deliveryHistory,
+        dmaZones: Array.isArray(remote.dmaZones) ? remote.dmaZones : prev.dmaZones,
+        tanks: Array.isArray(remote.tanks) ? remote.tanks : prev.tanks,
+        tickets: Array.isArray(remote.tickets) ? remote.tickets : prev.tickets,
+        lastSyncedAt: remote.lastSyncedAt || nowIso,
+      }));
+      return { ok: true, source: 'supabase' };
+    }
+    setState((prev) => ({ ...prev, lastSyncedAt: nowIso }));
+    return { ok: false, source: 'supabase' };
+  }, []);
+
   const resetDemoData = useCallback(() => {
     clearStoreState(STORAGE_KEY);
     clearAuxStorageKeys([HOME_BRGY_KEY, LAST_BRGY_KEY]);
+    if (isSupabaseConfigured() && !demoMode) {
+      // Avoid overwriting live shared state when Demo Mode is OFF.
+      skipNextRemotePushRef.current = true;
+    }
     setState(createFreshState());
-  }, []);
+  }, [demoMode]);
 
   const value = useMemo(
     () => ({
@@ -1235,6 +1270,7 @@ export function WaterStoreProvider({ children }) {
       updateDmaStatus,
       updateTankLevelWithPin,
       importIncomingSms,
+      refreshFromCloud,
       resetDemoData,
     }),
     [
@@ -1272,6 +1308,7 @@ export function WaterStoreProvider({ children }) {
       updateDmaStatus,
       updateTankLevelWithPin,
       importIncomingSms,
+      refreshFromCloud,
       resetDemoData,
     ]
   );

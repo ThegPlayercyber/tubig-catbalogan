@@ -989,6 +989,11 @@ export default function DispatcherView({
                               status: ticket.status,
                               officialReply: draftVal,
                             });
+                            setReplyDrafts((prev) => {
+                              const next = { ...prev };
+                              delete next[ticket.id];
+                              return next;
+                            });
                             setToast(t(lang, 'disp.ticketSaved', { id: ticket.id }));
                           }}
                           className="ios-btn-primary h-[42px] w-full text-[13.5px]"
@@ -1117,7 +1122,8 @@ export default function DispatcherView({
                   {t(lang, 'impact.totalLiters')}
                 </p>
                 <p className="mt-0.5 text-[20px] font-bold text-[#007AFF] dark:text-[#0A84FF]">
-                  <AnimatedNumber value={sitRep.totalLiters} /> L
+                  <span className="no-print"><AnimatedNumber value={sitRep.totalLiters} /></span>
+                  <span className="hidden print:inline">{sitRep.totalLiters.toLocaleString()}</span> L
                 </p>
               </div>
               <div className="lg-sub-pill rounded-[14px] p-3">
@@ -1125,7 +1131,8 @@ export default function DispatcherView({
                   {t(lang, 'impact.totalContainers')}
                 </p>
                 <p className="mt-0.5 text-[20px] font-bold text-[#1C1C1E] dark:text-white">
-                  <AnimatedNumber value={sitRep.totalContainers} />
+                  <span className="no-print"><AnimatedNumber value={sitRep.totalContainers} /></span>
+                  <span className="hidden print:inline">{sitRep.totalContainers.toLocaleString()}</span>
                 </p>
               </div>
               <div className="lg-sub-pill rounded-[14px] p-3">
@@ -1133,7 +1140,8 @@ export default function DispatcherView({
                   {t(lang, 'impact.verifiedDrops')}
                 </p>
                 <p className="mt-0.5 text-[18px] font-bold text-[#248A3D] dark:text-[#30D158]">
-                  <AnimatedNumber value={sitRep.verifiedDrops} /> / {sitRep.totalDrops}
+                  <span className="no-print"><AnimatedNumber value={sitRep.verifiedDrops} /></span>
+                  <span className="hidden print:inline">{sitRep.verifiedDrops}</span> / {sitRep.totalDrops}
                 </p>
               </div>
               <div className="lg-sub-pill rounded-[14px] p-3">
@@ -1142,11 +1150,13 @@ export default function DispatcherView({
                 </p>
                 <p className="mt-0.5 text-[18px] font-bold text-[#1C1C1E] dark:text-white">
                   <span className="text-[#248A3D] dark:text-[#30D158]">
-                    <AnimatedNumber value={sitRep.totalConfirmedYes} />
+                    <span className="no-print"><AnimatedNumber value={sitRep.totalConfirmedYes} /></span>
+                    <span className="hidden print:inline">{sitRep.totalConfirmedYes}</span>
                   </span>
                   {' / '}
                   <span className="text-[#D70015] dark:text-[#FF453A]">
-                    <AnimatedNumber value={sitRep.totalDisputedNo} />
+                    <span className="no-print"><AnimatedNumber value={sitRep.totalDisputedNo} /></span>
+                    <span className="hidden print:inline">{sitRep.totalDisputedNo}</span>
                   </span>
                 </p>
               </div>

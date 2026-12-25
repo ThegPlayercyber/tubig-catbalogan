@@ -972,6 +972,22 @@ html.reduce-motion *::after {
     visibility: visible;
   }
 
+  .ios-sheet-backdrop,
+  .ios-sheet {
+    position: static !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
   .qr-poster-printable {
     position: fixed;
     inset: 0;

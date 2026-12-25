@@ -17,6 +17,18 @@ export const BROADCAST_CHANNEL_NAME = 'tubig-catbalogan-live-sync';
 export const SUPABASE_ROW_ID = 'catbalogan-main';
 export const SUPABASE_TABLE = 'water_app_state';
 
+/**
+ * Remove device-local fields so one resident's 6-hour ping rate-limit or arrival
+ * vote is never synchronized onto another resident's device.
+ */
+export function stripDeviceLocalFields(state) {
+  if (!state || typeof state !== 'object') return {};
+  const shared = { ...state };
+  delete shared.devicePings;
+  delete shared.deliveryVotes;
+  return shared;
+}
+
 function generateClientId() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
@@ -188,11 +200,14 @@ export async function fetchRemoteSupabaseState() {
     if (error || !data?.payload) return null;
 
     const remoteTs = Date.parse(data.updated_at || '') || 0;
+    if (remoteTs && remoteTs < lastAppliedRemoteTs) {
+      return null;
+    }
     if (remoteTs >= lastAppliedRemoteTs) {
       lastAppliedRemoteTs = remoteTs;
       lastAppliedEventKey = `${remoteTs}:${data.payload._syncClientId || ''}`;
     }
-    const cleaned = { ...data.payload };
+    const cleaned = stripDeviceLocalFields(data.payload);
     delete cleaned._syncClientId;
     delete cleaned._syncUpdatedAt;
     return cleaned;
@@ -210,7 +225,7 @@ export async function pushRemoteSupabaseState(state) {
 
   const nowIso = new Date().toISOString();
   const payload = {
-    ...state,
+    ...stripDeviceLocalFields(state),
     _syncClientId: CLIENT_ID,
     _syncUpdatedAt: nowIso,
   };

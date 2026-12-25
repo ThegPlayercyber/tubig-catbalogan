@@ -27,6 +27,7 @@ import {
   setSoundEnabled as persistSoundEnabled,
 } from './utils/liquidSound.js';
 import {
+  MOTION_CHANGE_EVENT,
   applyReduceMotionClass,
   getReduceMotion,
   setReduceMotion as persistReduceMotion,
@@ -76,6 +77,7 @@ export default function App() {
     updateDmaStatus,
     updateTankLevelWithPin,
     importIncomingSms,
+    refreshFromCloud,
     resetDemoData,
   } = useWaterStore();
 
@@ -104,7 +106,16 @@ export default function App() {
 
   useEffect(() => {
     applyReduceMotionClass(reduceMotion);
+    try {
+      window.dispatchEvent(new Event(MOTION_CHANGE_EVENT));
+    } catch {
+      // Ignore dispatch errors.
+    }
   }, [reduceMotion]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'war' ? 'war' : 'en';
+  }, [lang]);
 
   const handleChangeSoundEnabled = useCallback((next) => {
     setSoundEnabledState(next);
@@ -385,6 +396,7 @@ export default function App() {
 
   const { pullDistance, isRefreshing, justRefreshed } = usePullToRefresh({
     enabled: activeTab === 'schedule' && !anyModalOpen,
+    onRefresh: refreshFromCloud,
   });
 
   const showFloatingLiveBar =
@@ -626,6 +638,7 @@ export default function App() {
             className="ios-sheet-backdrop lg-backdrop-in fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
             role="dialog"
             aria-modal="true"
+            aria-labelledby="quick-sms-title"
             onClick={() => setIsQuickSmsOpen(false)}
           >
             <div
@@ -636,7 +649,10 @@ export default function App() {
 
               <div className="flex items-start justify-between gap-2 pb-2">
                 <div className="min-w-0">
-                  <h2 className="text-[20px] leading-tight font-bold tracking-[-0.02em] text-[#000000] dark:text-white">
+                  <h2
+                    id="quick-sms-title"
+                    className="text-[20px] leading-tight font-bold tracking-[-0.02em] text-[#000000] dark:text-white"
+                  >
                     {t(lang, 'sms.quickModalTitle')}
                   </h2>
                   <p className="mt-0.5 text-[13px] text-[#6C6C70] dark:text-[#98989D]">

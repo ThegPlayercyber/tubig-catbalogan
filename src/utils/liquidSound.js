@@ -5,20 +5,25 @@ import { isReducedMotionActive } from './motionPrefs.js';
 export const SOUND_STORAGE_KEY = 'tubig_catbalogan_sound';
 
 let sharedAudioCtx = null;
+let memorySoundEnabled = false;
 
 export function getSoundEnabled() {
   try {
-    return window.localStorage.getItem(SOUND_STORAGE_KEY) === '1';
+    const val = window.localStorage.getItem(SOUND_STORAGE_KEY);
+    if (val === '1') return true;
+    if (val === '0') return false;
+    return memorySoundEnabled;
   } catch {
-    return false;
+    return memorySoundEnabled;
   }
 }
 
 export function setSoundEnabled(enabled) {
+  memorySoundEnabled = Boolean(enabled);
   try {
-    window.localStorage.setItem(SOUND_STORAGE_KEY, enabled ? '1' : '0');
+    window.localStorage.setItem(SOUND_STORAGE_KEY, memorySoundEnabled ? '1' : '0');
   } catch {
-    // Ignore storage errors.
+    // Retain in-memory preference when storage is unavailable.
   }
 }
 

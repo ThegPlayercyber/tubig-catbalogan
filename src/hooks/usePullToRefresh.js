@@ -23,6 +23,8 @@ export function usePullToRefresh({ enabled = true, onRefresh } = {}) {
   useEffect(() => {
     if (!enabled || typeof window === 'undefined') {
       setPullDistance(0);
+      setIsRefreshing(false);
+      setJustRefreshed(false);
       pullingRef.current = false;
       return undefined;
     }
