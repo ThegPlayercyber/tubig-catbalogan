@@ -13,3 +13,5 @@ coverage/
 Thumbs.db
 *.log
 npm-debug.log*
+
+deploy-*.zip
