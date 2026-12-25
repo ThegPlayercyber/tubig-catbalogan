@@ -28,7 +28,7 @@ export default function OfflineBanner({
       {!isOnline && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-[#C93400]/[0.1] px-3 py-2 text-[#1C1C1E] dark:bg-[#FF9F0A]/[0.16] dark:text-white"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-[18px] border border-[#C93400]/20 bg-[#FFF3EB]/80 px-3 py-2 text-[#121826] backdrop-blur-xl dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/[0.16] dark:text-white"
         >
           <div className="flex min-w-0 items-center gap-2">
             <WifiOff
@@ -54,7 +54,7 @@ export default function OfflineBanner({
       )}
 
       {canInstall && (
-        <div className="ios-card flex items-center justify-between gap-2 px-3 py-1.5">
+        <div className="lg-pill flex items-center justify-between gap-2 rounded-full py-1 pr-1.5 pl-3.5">
           <button
             type="button"
             onClick={onInstallApp}

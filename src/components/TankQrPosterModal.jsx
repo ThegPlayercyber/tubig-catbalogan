@@ -29,14 +29,14 @@ export default function TankQrPosterModal({ tank, lang, onClose }) {
 
   return (
     <div
-      className="ios-sheet-backdrop fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+      className="ios-sheet-backdrop lg-backdrop-in fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="qr-poster-title"
       onClick={onClose}
     >
       <div
-        className="ios-sheet pb-safe max-h-[92dvh] w-full max-w-sm overflow-y-auto px-4 pt-2.5 pb-6"
+        className="ios-sheet lg-sheet-in pb-safe max-h-[92dvh] w-full max-w-sm overflow-y-auto px-4 pt-2.5 pb-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="ios-grabber no-print sm:hidden" aria-hidden="true" />
@@ -105,7 +105,7 @@ export default function TankQrPosterModal({ tank, lang, onClose }) {
           <button
             type="button"
             onClick={handleCopy}
-            className="ios-press inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-[14px] bg-black/[0.06] px-3 text-[14px] font-semibold text-[#1C1C1E] dark:bg-white/[0.12] dark:text-white"
+            className="lg-sub-pill ios-press inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-[#121826] dark:text-white"
           >
             {copied ? (
               <>

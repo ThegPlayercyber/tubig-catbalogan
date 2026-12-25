@@ -103,14 +103,14 @@ export default function RequestWaterModal({
 
   return (
     <div
-      className="ios-sheet-backdrop fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+      className="ios-sheet-backdrop lg-backdrop-in fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="request-modal-title"
       onClick={onClose}
     >
       <div
-        className="ios-sheet pb-safe max-h-[92dvh] w-full max-w-md overflow-y-auto px-4 pt-2.5 pb-6"
+        className="ios-sheet lg-sheet-in pb-safe max-h-[92dvh] w-full max-w-md overflow-y-auto px-4 pt-2.5 pb-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="ios-grabber sm:hidden" aria-hidden="true" />
@@ -171,7 +171,7 @@ export default function RequestWaterModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="ios-press min-h-[44px] w-full rounded-[14px] bg-black/[0.06] text-[15px] font-medium text-[#1C1C1E] dark:bg-white/[0.12] dark:text-white"
+                className="lg-sub-pill ios-press min-h-[44px] w-full rounded-full text-[15px] font-medium text-[#121826] dark:text-white"
               >
                 {t(lang, 'req.done')}
               </button>
@@ -241,7 +241,7 @@ export default function RequestWaterModal({
                           className={`ios-press min-h-[36px] shrink-0 rounded-full px-3 text-[13px] font-medium ${
                             active
                               ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
-                              : 'bg-black/[0.06] text-[#1C1C1E] dark:bg-white/[0.12] dark:text-white'
+                              : 'lg-sub-pill text-[#121826] dark:text-white'
                           }`}
                         >
                           {chip}

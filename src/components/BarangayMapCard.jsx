@@ -4,6 +4,7 @@ import { t } from '../data/i18n.js';
 export default function BarangayMapCard({
   schedule,
   isOnline,
+  hideEmbed = false,
   lang,
   onOpenLiveMap,
 }) {
@@ -47,16 +48,30 @@ export default function BarangayMapCard({
       </div>
 
       {/* Keyless Google Maps Embed (or Offline Fallback) */}
-      <div className="relative isolate h-[200px] w-full transform-gpu overflow-hidden bg-[#E5E5EA] dark:bg-[#2C2C2E]">
-        {isOnline && hasCoords ? (
+      <div
+        className="relative z-0 h-[200px] w-full overflow-hidden bg-[#D3DFEC] dark:bg-[#161C26]"
+        style={{ contain: 'layout paint', isolation: 'isolate' }}
+      >
+        {isOnline && hasCoords && !hideEmbed ? (
           <iframe
             key={`${schedule.id}-${lat}-${lng}`}
             title={`${schedule.barangay} — ${schedule.dropOff}`}
             src={embedUrl}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            className="h-[200px] w-full border-0"
+            className="h-[200px] w-full border-0 bg-[#D3DFEC] dark:bg-[#161C26]"
           />
+        ) : hideEmbed ? (
+          <div className="flex h-full flex-col items-center justify-center px-5 text-center opacity-70">
+            <MapPin
+              className="mb-1.5 h-5 w-5 text-[#007AFF] dark:text-[#0A84FF]"
+              strokeWidth={1.8}
+              aria-hidden="true"
+            />
+            <p className="text-[12.5px] font-medium text-[#4E5B6E] tabular-nums dark:text-[#A1ACBD]">
+              {coordsLabel}
+            </p>
+          </div>
         ) : (
           <div className="flex h-full flex-col items-center justify-center px-5 text-center">
             <WifiOff

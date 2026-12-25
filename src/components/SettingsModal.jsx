@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { APP_CONFIG } from '../data/appConfig.js';
 import { t } from '../data/i18n.js';
+import { playLiquidTap } from '../utils/liquidSound.js';
+import LiquidSegmentedControl from './LiquidSegmentedControl.jsx';
 
 export default function SettingsModal({
   isOpen,
@@ -22,6 +24,8 @@ export default function SettingsModal({
   isOnline,
   demoMode = false,
   onChangeDemoMode,
+  soundEnabled = false,
+  onChangeSoundEnabled,
   syncBackend = 'localStorage',
   realtimeStatus = 'local',
   onOpenSmsFallback,
@@ -40,14 +44,14 @@ export default function SettingsModal({
 
   return (
     <div
-      className="ios-sheet-backdrop fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+      className="ios-sheet-backdrop lg-backdrop-in fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
       onClick={onClose}
     >
       <div
-        className="ios-sheet pb-safe max-h-[90dvh] w-full max-w-md overflow-y-auto px-4 pt-2.5 pb-6"
+        className="ios-sheet lg-sheet-in pb-safe max-h-[90dvh] w-full max-w-md overflow-y-auto px-4 pt-2.5 pb-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="ios-grabber sm:hidden" aria-hidden="true" />
@@ -105,76 +109,78 @@ export default function SettingsModal({
 
           {/* Preferences Group: Appearance + Language */}
           <div className="ios-grouped">
-            <div className="ios-hairline-b flex items-center justify-between gap-3 px-4 py-3">
-              <span className="text-[15px] font-normal text-[#1C1C1E] dark:text-white">
+            <div className="ios-hairline-b space-y-2 px-4 py-3">
+              <span className="block text-[15px] font-normal text-[#121826] dark:text-white">
                 {t(lang, 'settings.appearance')}
               </span>
-              <div className="ios-segmented inline-flex shrink-0 items-center">
-                <button
-                  type="button"
-                  aria-pressed={theme === 'light'}
-                  onClick={() => onChangeTheme('light')}
-                  className={`ios-press min-h-[34px] px-3 text-[13px] font-semibold ${
-                    theme === 'light'
-                      ? 'ios-segmented-thumb'
-                      : 'text-[#6C6C70] dark:text-[#98989D]'
-                  }`}
-                >
-                  {t(lang, 'settings.light')}
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={theme === 'dark'}
-                  onClick={() => onChangeTheme('dark')}
-                  className={`ios-press min-h-[34px] px-3 text-[13px] font-semibold ${
-                    theme === 'dark'
-                      ? 'ios-segmented-thumb'
-                      : 'text-[#6C6C70] dark:text-[#98989D]'
-                  }`}
-                >
-                  {t(lang, 'settings.dark')}
-                </button>
-              </div>
+              <LiquidSegmentedControl
+                role="group"
+                ariaLabel={t(lang, 'settings.appearance')}
+                value={theme}
+                onChange={onChangeTheme}
+                options={[
+                  { id: 'light', label: t(lang, 'settings.light') },
+                  { id: 'dark', label: t(lang, 'settings.dark') },
+                ]}
+              />
             </div>
 
             <div className="ios-hairline-b flex items-center justify-between gap-3 px-4 py-3">
-              <span className="text-[15px] font-normal text-[#1C1C1E] dark:text-white">
+              <span className="text-[15px] font-normal text-[#121826] dark:text-white">
                 {t(lang, 'settings.language')}
               </span>
-              <div className="ios-segmented inline-flex shrink-0 items-center">
-                <button
-                  type="button"
-                  aria-pressed={lang === 'war'}
-                  onClick={() => onChangeLang('war')}
-                  className={`ios-press min-h-[34px] min-w-[52px] px-2.5 text-[13px] font-semibold ${
-                    lang === 'war'
-                      ? 'ios-segmented-thumb'
-                      : 'text-[#6C6C70] dark:text-[#98989D]'
-                  }`}
-                >
-                  WAR
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={lang === 'en'}
-                  onClick={() => onChangeLang('en')}
-                  className={`ios-press min-h-[34px] min-w-[52px] px-2.5 text-[13px] font-semibold ${
-                    lang === 'en'
-                      ? 'ios-segmented-thumb'
-                      : 'text-[#6C6C70] dark:text-[#98989D]'
-                  }`}
-                >
-                  EN
-                </button>
+              <LiquidSegmentedControl
+                role="group"
+                className="w-[120px] shrink-0"
+                buttonClassName="px-2"
+                ariaLabel={t(lang, 'settings.language')}
+                value={lang}
+                onChange={onChangeLang}
+                options={[
+                  { id: 'war', label: 'WAR' },
+                  { id: 'en', label: 'EN' },
+                ]}
+              />
+            </div>
+
+            <div className="ios-hairline-b flex items-center justify-between gap-3 px-4 py-3">
+              <div className="min-w-0">
+                <span className="block text-[15px] font-normal text-[#121826] dark:text-white">
+                  {t(lang, 'settings.soundEffects')}
+                </span>
+                <span className="block text-[11.5px] leading-snug text-[#4E5B6E] dark:text-[#A1ACBD]">
+                  {t(lang, 'settings.soundEffectsHint')}
+                </span>
               </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={soundEnabled}
+                aria-label={t(lang, 'settings.soundEffects')}
+                onClick={() => onChangeSoundEnabled?.(!soundEnabled)}
+                className={`relative inline-flex h-[31px] w-[51px] shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${
+                  soundEnabled
+                    ? 'bg-[#007AFF] dark:bg-[#0A84FF]'
+                    : 'bg-black/[0.16] dark:bg-white/[0.22]'
+                }`}
+              >
+                <span
+                  className="lg-switch-knob h-[27px] w-[27px] rounded-full bg-white shadow-sm"
+                  style={{
+                    '--lg-knob-x': soundEnabled ? 'translateX(20px)' : 'translateX(0px)',
+                    transform: soundEnabled ? 'translateX(20px)' : 'translateX(0px)',
+                  }}
+                  aria-hidden="true"
+                />
+              </button>
             </div>
 
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
-                <span className="block text-[15px] font-normal text-[#1C1C1E] dark:text-white">
+                <span className="block text-[15px] font-normal text-[#121826] dark:text-white">
                   {t(lang, 'settings.demoMode')}
                 </span>
-                <span className="block text-[11.5px] leading-snug text-[#6C6C70] dark:text-[#98989D]">
+                <span className="block text-[11.5px] leading-snug text-[#4E5B6E] dark:text-[#A1ACBD]">
                   {t(lang, 'settings.demoModeHint')}
                 </span>
               </div>
@@ -183,17 +189,22 @@ export default function SettingsModal({
                 role="switch"
                 aria-checked={demoMode}
                 aria-label={t(lang, 'settings.demoMode')}
-                onClick={() => onChangeDemoMode?.(!demoMode)}
-                className={`ios-press relative inline-flex h-[31px] w-[51px] shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                onClick={() => {
+                  playLiquidTap('toggle');
+                  onChangeDemoMode?.(!demoMode);
+                }}
+                className={`relative inline-flex h-[31px] w-[51px] shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${
                   demoMode
                     ? 'bg-[#248A3D] dark:bg-[#30D158]'
                     : 'bg-black/[0.16] dark:bg-white/[0.22]'
                 }`}
               >
                 <span
-                  className={`h-[27px] w-[27px] rounded-full bg-white shadow-sm transition-transform ${
-                    demoMode ? 'translate-x-[20px]' : 'translate-x-0'
-                  }`}
+                  className="lg-switch-knob h-[27px] w-[27px] rounded-full bg-white shadow-sm"
+                  style={{
+                    '--lg-knob-x': demoMode ? 'translateX(20px)' : 'translateX(0px)',
+                    transform: demoMode ? 'translateX(20px)' : 'translateX(0px)',
+                  }}
                   aria-hidden="true"
                 />
               </button>

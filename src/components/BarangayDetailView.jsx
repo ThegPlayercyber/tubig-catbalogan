@@ -42,6 +42,7 @@ export default function BarangayDetailView({
   deliveryVotes = {},
   isHome,
   isOnline,
+  hideMapEmbed = false,
   lang,
   onToggleHome,
   onOpenSearch,
@@ -99,9 +100,9 @@ export default function BarangayDetailView({
   const myDeliveryVote = lastDelivery ? deliveryVotes[lastDelivery.id] || null : null;
 
   return (
-    <div className="space-y-3">
+    <div key={schedule.id} className="space-y-3">
       {/* 1. Prominent Barangay Hero Switcher + 1-Tap Home Pin */}
-      <div className="flex items-start justify-between gap-2 pt-0.5">
+      <div className="lg-reveal-up flex items-start justify-between gap-2 pt-0.5">
         <button
           type="button"
           onClick={onOpenSearch}
@@ -129,8 +130,8 @@ export default function BarangayDetailView({
           aria-pressed={isHome}
           className={`ios-press mt-0.5 inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold ${
             isHome
-              ? 'bg-[#007AFF]/[0.12] text-[#007AFF] dark:bg-[#0A84FF]/[0.2] dark:text-[#0A84FF]'
-              : 'bg-black/[0.06] text-[#1C1C1E] dark:bg-[#2C2C2E] dark:text-white'
+              ? 'bg-[#007AFF]/[0.14] text-[#007AFF] ring-1 ring-[#007AFF]/25 dark:bg-[#0A84FF]/[0.22] dark:text-[#409CFF]'
+              : 'lg-sub-pill text-[#121826] dark:text-white'
           }`}
         >
           <Home className="h-[14px] w-[14px]" strokeWidth={2} aria-hidden="true" />
@@ -139,7 +140,7 @@ export default function BarangayDetailView({
       </div>
 
       {/* 2. Delivery Status & Estimated Time Hero Card */}
-      <section className="ios-card space-y-3 p-4">
+      <section className="ios-card lg-specular lg-reveal-up lg-reveal-d1 space-y-3 p-4">
         <div className="flex items-center justify-between gap-2">
           <span
             className={`inline-flex items-center gap-1.5 text-[13.5px] font-semibold ${status.textClass}`}
@@ -218,11 +219,11 @@ export default function BarangayDetailView({
               <span className={`shrink-0 ${tankMeta.textClass}`}>{percent}%</span>
             </div>
             <div
-              className="h-[6px] w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.14]"
+              className="h-[6px] w-full overflow-hidden rounded-full bg-[#0F2342]/[0.1] dark:bg-white/[0.14]"
               aria-hidden="true"
             >
               <div
-                className={`h-full rounded-full ${tankMeta.barClass}`}
+                className={`lg-progress-fill h-full rounded-full ${tankMeta.barClass}`}
                 style={{ width: `${Math.max(4, Math.min(100, percent))}%` }}
               />
             </div>
@@ -234,12 +235,13 @@ export default function BarangayDetailView({
       <BarangayMapCard
         schedule={schedule}
         isOnline={isOnline}
+        hideEmbed={hideMapEmbed}
         lang={lang}
         onOpenLiveMap={onOpenLiveMap}
       />
 
       {/* 4. Unified Local Info (Single Grouped List — Zero Box Soup) */}
-      <div>
+      <div className="lg-reveal-up lg-reveal-d2">
         <p className="ios-section-header">{t(lang, 'detail.localInfoHeader')}</p>
         <div className="ios-grouped">
           {/* Row 1: Piped Water (TCC DMA) */}
@@ -402,7 +404,7 @@ export default function BarangayDetailView({
                     className={`ios-press inline-flex min-h-[34px] items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold ${
                       myDeliveryVote === 'yes'
                         ? 'bg-[#248A3D] text-white dark:bg-[#30D158] dark:text-black'
-                        : 'bg-black/[0.06] text-[#1C1C1E] dark:bg-[#2C2C2E] dark:text-white'
+                        : 'lg-sub-pill text-[#121826] dark:text-white'
                     }`}
                   >
                     <ThumbsUp className="h-3 w-3" aria-hidden="true" />
@@ -415,7 +417,7 @@ export default function BarangayDetailView({
                     className={`ios-press inline-flex min-h-[34px] items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold ${
                       myDeliveryVote === 'no'
                         ? 'bg-[#D70015] text-white dark:bg-[#FF453A] dark:text-white'
-                        : 'bg-black/[0.06] text-[#1C1C1E] dark:bg-[#2C2C2E] dark:text-white'
+                        : 'lg-sub-pill text-[#121826] dark:text-white'
                     }`}
                   >
                     <ThumbsDown className="h-3 w-3" aria-hidden="true" />

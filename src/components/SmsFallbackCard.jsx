@@ -98,7 +98,7 @@ export default function SmsFallbackCard({
             <button
               type="button"
               onClick={handleCopy}
-              className="ios-press inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[14px] bg-black/[0.06] px-3 text-[13px] font-medium text-[#1C1C1E] dark:bg-[#2C2C2E] dark:text-white"
+              className="lg-sub-pill ios-press inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-[#121826] dark:text-white"
             >
               {copied ? (
                 <>

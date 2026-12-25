@@ -35,14 +35,14 @@ export default function PinVerifyModal({ request, lang, demoMode = false, onClos
 
   return (
     <div
-      className="ios-sheet-backdrop fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+      className="ios-sheet-backdrop lg-backdrop-in fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pin-modal-title"
       onClick={onClose}
     >
       <div
-        className="ios-sheet pb-safe w-full max-w-sm px-4 pt-2.5 pb-6"
+        className="ios-sheet lg-materialize-in pb-safe w-full max-w-sm px-4 pt-2.5 pb-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="ios-grabber sm:hidden" aria-hidden="true" />
@@ -126,7 +126,7 @@ export default function PinVerifyModal({ request, lang, demoMode = false, onClos
           <button
             type="button"
             onClick={onClose}
-            className="ios-press min-h-[44px] w-full rounded-[14px] bg-black/[0.06] text-[15px] font-medium text-[#1C1C1E] dark:bg-white/[0.12] dark:text-white"
+            className="lg-sub-pill ios-press min-h-[44px] w-full rounded-full text-[15px] font-medium text-[#121826] dark:text-white"
           >
             {t(lang, 'pin.cancel')}
           </button>

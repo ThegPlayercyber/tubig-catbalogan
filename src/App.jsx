@@ -1,10 +1,11 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 import TopBar from './components/TopBar.jsx';
 import OfflineBanner from './components/OfflineBanner.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
 import BarangayDetailView from './components/BarangayDetailView.jsx';
-import SideActionBubbles from './components/SideActionBubbles.jsx';
+import FloatingLiveTruckBar from './components/FloatingLiveTruckBar.jsx';
+import LiquidSegmentedControl from './components/LiquidSegmentedControl.jsx';
 import SpotlightSearchModal from './components/SpotlightSearchModal.jsx';
 import RequestWaterModal from './components/RequestWaterModal.jsx';
 import SmsFallbackCard from './components/SmsFallbackCard.jsx';
@@ -16,7 +17,14 @@ import { APP_CONFIG } from './data/appConfig.js';
 import { UNIVERSAL_BARANGAY_PIN } from './data/catbaloganData.js';
 import { t } from './data/i18n.js';
 import { useWaterStore } from './context/WaterStoreContext.jsx';
+import { useScrollChrome } from './hooks/useScrollChrome.js';
+import { useLiquidSpecularity } from './hooks/useLiquidSpecularity.js';
 import { getBarangaySnapshot } from './utils/barangayEstimates.js';
+import {
+  getSoundEnabled,
+  playLiquidTap,
+  setSoundEnabled as persistSoundEnabled,
+} from './utils/liquidSound.js';
 import {
   buildLeakSms,
   buildReqSms,
@@ -83,8 +91,18 @@ export default function App() {
     }
   });
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [soundEnabled, setSoundEnabledState] = useState(() => getSoundEnabled());
+  const shellRef = useRef(null);
+  useLiquidSpecularity(shellRef);
+
+  const handleChangeSoundEnabled = useCallback((next) => {
+    setSoundEnabledState(next);
+    persistSoundEnabled(next);
+    if (next) playLiquidTap('toggle', true);
+  }, []);
 
   const [activeTab, setActiveTab] = useState('schedule');
+  const { isScrolled, isMinimized } = useScrollChrome(activeTab);
   const [activeBarangayId, setActiveBarangayId] = useState(() => {
     try {
       const savedHome = window.localStorage.getItem('tubig_catbalogan_home_brgy');
@@ -125,7 +143,7 @@ export default function App() {
     document.documentElement.classList.toggle('dark', isDark);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', isDark ? '#000000' : '#F2F2F7');
+      metaTheme.setAttribute('content', isDark ? '#070A0F' : '#DFE7F0');
     }
     try {
       window.localStorage.setItem('tubig_catbalogan_theme', theme);
@@ -334,9 +352,28 @@ export default function App() {
             ? t(lang, 'nav.dispatcher')
             : APP_CONFIG.name;
 
+  const anyModalOpen =
+    isSearchOpen || isRequestOpen || isSettingsOpen || isQuickSmsOpen;
+
+  const showFloatingLiveBar =
+    activeSchedule &&
+    activeTab !== 'map' &&
+    activeTab !== 'dispatcher' &&
+    !anyModalOpen;
+
+  const handleFocusScheduleFromBar = useCallback(() => {
+    if (activeTab !== 'schedule') {
+      setActiveTab('schedule');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeTab]);
+
   return (
-    <div className="min-h-dvh bg-[#E5E5EA] dark:bg-black">
-      <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col bg-[#F2F2F7] dark:bg-black sm:border-x sm:border-black/[0.08] dark:sm:border-white/[0.1]">
+    <div className="min-h-dvh bg-[var(--ios-canvas-outer)]">
+      <div
+        ref={shellRef}
+        className="lg-ambient-bg relative mx-auto flex min-h-dvh w-full max-w-md flex-col sm:border-x sm:border-black/[0.08] dark:sm:border-white/[0.1]"
+      >
         <div className="no-print">
           <TopBar
             title={headerTitle}
@@ -345,6 +382,7 @@ export default function App() {
             onOpenSettings={() => setIsSettingsOpen(true)}
             showBack={activeTab === 'dispatcher'}
             onBack={() => handleTabChange('schedule')}
+            isScrolled={isScrolled}
           />
           <OfflineBanner
             lang={lang}
@@ -358,20 +396,20 @@ export default function App() {
         </div>
 
         {activeTab === 'schedule' && activeSchedule && (
-          <main className="flex-1 space-y-3 px-4 pt-3 pb-40">
+          <main className="flex-1 space-y-3 px-4 pt-2 pb-40">
             {/* Dismissible First-Time Quick-Start Hint */}
             {showOnboarding && (
               <section
                 aria-label="Quick start guide"
-                className="flex items-center justify-between gap-3 rounded-[14px] bg-[#007AFF]/[0.09] px-3.5 py-2.5 dark:bg-[#0A84FF]/[0.18]"
+                className="lg-sub-pill flex items-center justify-between gap-3 rounded-[18px] px-3.5 py-2.5"
               >
-                <p className="text-[12.5px] leading-[1.35] font-medium text-[#1C1C1E] dark:text-white">
+                <p className="text-[12.5px] leading-[1.35] font-medium text-[#121826] dark:text-white">
                   {t(lang, 'onboard.text')}
                 </p>
                 <button
                   type="button"
                   onClick={handleDismissOnboarding}
-                  className="ios-press min-h-[34px] shrink-0 rounded-full bg-[#007AFF] px-3 text-[12px] font-semibold text-white dark:bg-[#0A84FF]"
+                  className="ios-press min-h-[34px] shrink-0 rounded-full bg-[#007AFF] px-3 text-[12px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] dark:bg-[#0A84FF]"
                 >
                   {t(lang, 'onboard.dismiss')}
                 </button>
@@ -388,6 +426,7 @@ export default function App() {
               deliveryVotes={deliveryVotes}
               isHome={homeBarangayId === activeSchedule.id}
               isOnline={isOnline}
+              hideMapEmbed={anyModalOpen}
               lang={lang}
               onToggleHome={handleToggleHome}
               onOpenSearch={() => setIsSearchOpen(true)}
@@ -398,31 +437,23 @@ export default function App() {
               onOpenFairness={() => handleTabChange('fairness')}
               onVoteDelivery={voteDeliveryArrival}
             />
-
-            {!isSearchOpen && !isRequestOpen && !isSettingsOpen && !isQuickSmsOpen && (
-              <SideActionBubbles
-                lang={lang}
-                onOpenSearch={() => setIsSearchOpen(true)}
-                onOpenRequest={() => setIsRequestOpen(true)}
-              />
-            )}
           </main>
         )}
 
         {activeTab === 'map' && (
-          <main className="flex flex-1 flex-col pb-[60px]">
+          <main className="flex flex-1 flex-col pb-0">
             <Suspense
               fallback={
-                <div className="flex flex-1 flex-col items-center justify-center bg-[#F2F2F7] px-6 py-20 text-center dark:bg-black">
+                <div className="flex flex-1 flex-col items-center justify-center px-6 py-20 text-center">
                   <Loader2
                     className="mb-3 h-7 w-7 animate-spin text-[#007AFF] dark:text-[#0A84FF]"
                     strokeWidth={1.9}
                     aria-hidden="true"
                   />
-                  <p className="text-[15px] font-semibold text-[#1C1C1E] dark:text-white">
+                  <p className="text-[15px] font-semibold text-[#121826] dark:text-white">
                     {t(lang, 'map.loading')}
                   </p>
-                  <p className="mt-1 max-w-xs text-[13px] text-[#6C6C70] dark:text-[#98989D]">
+                  <p className="mt-1 max-w-xs text-[13px] text-[#4E5B6E] dark:text-[#A1ACBD]">
                     {t(lang, 'map.loadingSub')}
                   </p>
                 </div>
@@ -520,13 +551,13 @@ export default function App() {
         {/* Quick Offline 1-Line SMS Bottom Sheet */}
         {isQuickSmsOpen && (
           <div
-            className="ios-sheet-backdrop fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+            className="ios-sheet-backdrop lg-backdrop-in fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
             role="dialog"
             aria-modal="true"
             onClick={() => setIsQuickSmsOpen(false)}
           >
             <div
-              className="ios-sheet pb-safe w-full max-w-md px-4 pt-2.5 pb-6"
+              className="ios-sheet lg-sheet-in pb-safe w-full max-w-md px-4 pt-2.5 pb-6"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="ios-grabber sm:hidden" aria-hidden="true" />
@@ -550,26 +581,17 @@ export default function App() {
                 </button>
               </div>
 
-              <div className="ios-segmented mt-2 grid grid-cols-3 gap-1">
-                {[
-                  { id: 'req', labelKey: 'sms.quickTabReq' },
-                  { id: 'tank', labelKey: 'sms.quickTabTank' },
-                  { id: 'leak', labelKey: 'sms.quickTabLeak' },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setQuickSmsMode(tab.id)}
-                    className={`ios-press min-h-[34px] px-1 text-[13px] font-semibold ${
-                      quickSmsMode === tab.id
-                        ? 'ios-segmented-thumb'
-                        : 'text-[#6C6C70] dark:text-[#98989D]'
-                    }`}
-                  >
-                    {t(lang, tab.labelKey)}
-                  </button>
-                ))}
-              </div>
+              <LiquidSegmentedControl
+                className="mt-2"
+                ariaLabel={t(lang, 'sms.quickModalTitle')}
+                value={quickSmsMode}
+                onChange={setQuickSmsMode}
+                options={[
+                  { id: 'req', label: t(lang, 'sms.quickTabReq') },
+                  { id: 'tank', label: t(lang, 'sms.quickTabTank') },
+                  { id: 'leak', label: t(lang, 'sms.quickTabLeak') },
+                ]}
+              />
 
               <div className="mt-3">
                 <SmsFallbackCard
@@ -595,6 +617,8 @@ export default function App() {
           isOnline={isOnline}
           demoMode={demoMode}
           onChangeDemoMode={setDemoMode}
+          soundEnabled={soundEnabled}
+          onChangeSoundEnabled={handleChangeSoundEnabled}
           syncBackend={syncBackend}
           realtimeStatus={realtimeStatus}
           onOpenSmsFallback={() => setIsQuickSmsOpen(true)}
@@ -605,6 +629,20 @@ export default function App() {
           <BottomNav
             activeTab={activeTab}
             onTabChange={handleTabChange}
+            onOpenSearch={() => setIsSearchOpen(true)}
+            isMinimized={isMinimized && activeTab !== 'map'}
+            liveBar={
+              showFloatingLiveBar ? (
+                <FloatingLiveTruckBar
+                  schedule={activeSchedule}
+                  snapshot={activeSnapshot}
+                  lang={lang}
+                  minimized={isMinimized}
+                  onFocusSchedule={handleFocusScheduleFromBar}
+                  onOpenRequest={() => setIsRequestOpen(true)}
+                />
+              ) : null
+            }
             lang={lang}
           />
         )}

@@ -45,6 +45,7 @@ import {
   computeNrwLeakImpact,
   computeRationingSitRep,
 } from '../utils/impactMetrics.js';
+import LiquidSegmentedControl from './LiquidSegmentedControl.jsx';
 
 function resizeProofPhoto(file) {
   return new Promise((resolve, reject) => {
@@ -527,37 +528,20 @@ export default function DispatcherView({
         )}
       </section>
 
-      {/* True iOS 4-Way Segmented Control (fits cleanly at 360px) */}
-      <div
-        role="tablist"
-        aria-label={t(lang, 'disp.title')}
-        className="ios-segmented no-print grid grid-cols-4 gap-0.5"
-      >
-        {[
+      {/* True iOS 4-Way Sliding Liquid Glass Segmented Control (fits cleanly at 360px) */}
+      <LiquidSegmentedControl
+        className="no-print"
+        ariaLabel={t(lang, 'disp.title')}
+        value={dispTab}
+        onChange={setDispTab}
+        buttonClassName="px-1 text-[11.5px]"
+        options={[
           { id: 'fleet', label: t(lang, 'disp.tabFleetShort') },
           { id: 'queue', label: t(lang, 'disp.tabQueueShort') },
           { id: 'tickets_dma', label: t(lang, 'disp.tabTicketsShort') },
           { id: 'impact', label: t(lang, 'disp.tabImpact') },
-        ].map((tab) => {
-          const active = dispTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setDispTab(tab.id)}
-              className={`ios-press min-h-[34px] truncate px-1 text-[11.5px] font-semibold whitespace-nowrap ${
-                active
-                  ? 'ios-segmented-thumb'
-                  : 'text-[#6C6C70] dark:text-[#98989D]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+        ]}
+      />
 
       {/* Panel 1: Active Fleet Control (Compact Expandable Summary Rows) */}
       {dispTab === 'fleet' && (
@@ -1117,7 +1101,7 @@ export default function DispatcherView({
 
             {/* KPI Grid */}
             <div className="grid grid-cols-2 gap-2 pt-1 tabular-nums">
-              <div className="rounded-[12px] bg-[#F2F2F7] p-3 dark:bg-[#2C2C2E]">
+              <div className="lg-sub-pill rounded-[14px] p-3">
                 <p className="text-[11.5px] font-medium text-[#6C6C70] dark:text-[#98989D]">
                   {t(lang, 'impact.totalLiters')}
                 </p>
@@ -1125,7 +1109,7 @@ export default function DispatcherView({
                   {sitRep.totalLiters.toLocaleString()} L
                 </p>
               </div>
-              <div className="rounded-[12px] bg-[#F2F2F7] p-3 dark:bg-[#2C2C2E]">
+              <div className="lg-sub-pill rounded-[14px] p-3">
                 <p className="text-[11.5px] font-medium text-[#6C6C70] dark:text-[#98989D]">
                   {t(lang, 'impact.totalContainers')}
                 </p>
@@ -1133,7 +1117,7 @@ export default function DispatcherView({
                   {sitRep.totalContainers.toLocaleString()}
                 </p>
               </div>
-              <div className="rounded-[12px] bg-[#F2F2F7] p-3 dark:bg-[#2C2C2E]">
+              <div className="lg-sub-pill rounded-[14px] p-3">
                 <p className="text-[11.5px] font-medium text-[#6C6C70] dark:text-[#98989D]">
                   {t(lang, 'impact.verifiedDrops')}
                 </p>
@@ -1141,7 +1125,7 @@ export default function DispatcherView({
                   {sitRep.verifiedDrops} / {sitRep.totalDrops}
                 </p>
               </div>
-              <div className="rounded-[12px] bg-[#F2F2F7] p-3 dark:bg-[#2C2C2E]">
+              <div className="lg-sub-pill rounded-[14px] p-3">
                 <p className="text-[11.5px] font-medium text-[#6C6C70] dark:text-[#98989D]">
                   {t(lang, 'impact.residentConfirms')}
                 </p>

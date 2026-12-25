@@ -65,14 +65,14 @@ export default function SpotlightSearchModal({
 
   return (
     <div
-      className="ios-sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="ios-sheet-backdrop lg-backdrop-in fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-label={t(lang, 'spotlight.title')}
       onClick={onClose}
     >
       <div
-        className="ios-card flex max-h-[78dvh] w-full max-w-[356px] flex-col overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.22)]"
+        className="lg-modal lg-materialize-in flex max-h-[78dvh] w-full max-w-[356px] flex-col overflow-hidden rounded-[28px]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Centered Search Input */}
@@ -123,7 +123,7 @@ export default function SpotlightSearchModal({
             className={`ios-press min-h-[32px] shrink-0 rounded-full px-3 text-[12px] font-semibold whitespace-nowrap tabular-nums ${
               localStatusFilter === 'all'
                 ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
-                : 'bg-black/[0.06] text-[#1C1C1E] dark:bg-[#2C2C2E] dark:text-white'
+                : 'lg-sub-pill text-[#121826] dark:text-white'
             }`}
           >
             {t(lang, 'spotlight.allAlpha', { count: barangays.length })}
@@ -140,7 +140,7 @@ export default function SpotlightSearchModal({
                 className={`ios-press inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full px-2.5 text-[12px] font-medium whitespace-nowrap tabular-nums ${
                   active
                     ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-black'
-                    : 'bg-black/[0.06] text-[#1C1C1E] dark:bg-[#2C2C2E] dark:text-white'
+                    : 'lg-sub-pill text-[#121826] dark:text-white'
                 }`}
               >
                 <span

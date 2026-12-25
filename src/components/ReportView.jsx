@@ -25,6 +25,7 @@ import { t } from '../data/i18n.js';
 import { buildLeakSms, buildTankSms } from '../utils/smsProtocol.js';
 import SmsFallbackCard from './SmsFallbackCard.jsx';
 import TankQrPosterModal from './TankQrPosterModal.jsx';
+import LiquidSegmentedControl from './LiquidSegmentedControl.jsx';
 
 function formatTicketTime(iso) {
   try {
@@ -253,37 +254,19 @@ export default function ReportView({
   };
 
   return (
-    <main className="flex-1 space-y-4 px-4 pt-3.5 pb-24">
-      {/* True iOS 3-Way Segmented Control */}
-      <div
-        role="tablist"
-        aria-label={t(lang, 'rep.title')}
-        className="ios-segmented grid grid-cols-3 gap-1"
-      >
-        {[
-          { id: 'complaints', labelKey: 'rep.tabComplaints' },
-          { id: 'leaks', labelKey: 'rep.tabLeaks' },
-          { id: 'qr', labelKey: 'rep.tabQr' },
-        ].map((tab) => {
-          const active = subTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setSubTab(tab.id)}
-              className={`ios-press min-h-[34px] px-1.5 text-[12.5px] font-semibold whitespace-nowrap ${
-                active
-                  ? 'ios-segmented-thumb'
-                  : 'text-[#6C6C70] dark:text-[#98989D]'
-              }`}
-            >
-              {t(lang, tab.labelKey)}
-            </button>
-          );
-        })}
-      </div>
+    <main className="flex-1 space-y-4 px-4 pt-2.5 pb-40">
+      {/* True iOS 3-Way Sliding Liquid Glass Segmented Control */}
+      <LiquidSegmentedControl
+        ariaLabel={t(lang, 'rep.title')}
+        value={subTab}
+        onChange={setSubTab}
+        buttonClassName="px-1.5 text-[12.5px]"
+        options={[
+          { id: 'complaints', label: t(lang, 'rep.tabComplaints') },
+          { id: 'leaks', label: t(lang, 'rep.tabLeaks') },
+          { id: 'qr', label: t(lang, 'rep.tabQr') },
+        ]}
+      />
 
       {/* --- SUB-TAB 1: COMPLAINTS --- */}
       {subTab === 'complaints' && (
@@ -364,7 +347,7 @@ export default function ReportView({
                       className={`ios-press min-h-[30px] rounded-full px-2.5 text-[12px] font-medium ${
                         compPurok.trim().toLowerCase() === chip.toLowerCase()
                           ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
-                          : 'bg-black/[0.06] text-[#1C1C1E] dark:bg-[#2C2C2E] dark:text-white'
+                          : 'lg-sub-pill text-[#121826] dark:text-white'
                       }`}
                     >
                       {chip}
@@ -761,7 +744,7 @@ export default function ReportView({
             <button
               type="button"
               onClick={() => setPosterTank(activeTank)}
-              className="ios-press inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[14px] bg-black/[0.06] text-[14px] font-medium text-[#007AFF] dark:bg-[#2C2C2E] dark:text-[#0A84FF]"
+              className="lg-sub-pill ios-press inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full text-[14px] font-semibold text-[#007AFF] dark:text-[#409CFF]"
             >
               <QrCode className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
               {t(lang, 'qr.viewPoster')}

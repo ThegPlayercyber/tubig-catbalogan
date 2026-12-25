@@ -438,11 +438,11 @@ export default function MapView({
   };
 
   return (
-    <div className="catbalogan-map flex flex-1 flex-col bg-[#F2F2F7] dark:bg-black">
-      {/* Compact iOS Controls + Filter Chips */}
-      <div className="space-y-2 border-b border-black/[0.08] bg-[#F2F2F7]/85 px-3 py-2 backdrop-blur-xl dark:border-white/[0.1] dark:bg-black/85">
+    <div className="catbalogan-map flex flex-1 flex-col">
+      {/* Frosted Liquid Glass Controls + Filter Chips */}
+      <div className="space-y-2 border-b border-black/[0.08] bg-[var(--ios-glass-chrome)] px-3 py-2 backdrop-blur-xl dark:border-white/[0.1]">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-[#1C1C1E] tabular-nums dark:text-white">
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-[#121826] tabular-nums dark:text-white">
             <Truck className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" strokeWidth={1.8} aria-hidden="true" />
             {t(lang, 'map.activeTrucks', { count: trucks.length })}
           </span>
@@ -451,7 +451,7 @@ export default function MapView({
             <button
               type="button"
               onClick={handleRecenter}
-              className="ios-press inline-flex min-h-[34px] items-center gap-1 rounded-full bg-black/[0.06] px-3 text-[12.5px] font-medium text-[#007AFF] dark:bg-[#2C2C2E] dark:text-[#0A84FF]"
+              className="lg-sub-pill ios-press inline-flex min-h-[34px] items-center gap-1 rounded-full px-3 text-[12.5px] font-semibold text-[#007AFF] dark:text-[#409CFF]"
             >
               <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
               {t(lang, 'map.centerBtn')}
@@ -461,22 +461,22 @@ export default function MapView({
               type="button"
               onClick={onBackToSchedule}
               aria-label={t(lang, 'map.backToSchedule')}
-              className="ios-press inline-flex h-[34px] w-[34px] items-center justify-center rounded-full bg-black/[0.06] text-[#1C1C1E] dark:bg-[#2C2C2E] dark:text-white"
+              className="lg-sub-pill ios-press inline-flex h-[34px] w-[34px] items-center justify-center rounded-full text-[#121826] dark:text-white"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        <div className="no-scrollbar flex items-center gap-1 overflow-x-auto pb-0.5 sm:gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
           <button
             type="button"
             aria-pressed={showTrucks}
             onClick={() => setShowTrucks((v) => !v)}
-            className={`ios-press inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-medium whitespace-nowrap tabular-nums sm:px-3 sm:text-[12px] ${
+            className={`ios-press inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-semibold whitespace-nowrap tabular-nums sm:px-3 sm:text-[12px] ${
               showTrucks
-                ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
-                : 'bg-black/[0.06] text-[#1C1C1E] dark:bg-[#2C2C2E] dark:text-white'
+                ? 'bg-[#007AFF] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] dark:bg-[#0A84FF]'
+                : 'lg-sub-pill text-[#121826] dark:text-white'
             }`}
           >
             <Truck className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -487,10 +487,10 @@ export default function MapView({
             type="button"
             aria-pressed={showTanks}
             onClick={() => setShowTanks((v) => !v)}
-            className={`ios-press inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-medium whitespace-nowrap tabular-nums sm:px-3 sm:text-[12px] ${
+            className={`ios-press inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-semibold whitespace-nowrap tabular-nums sm:px-3 sm:text-[12px] ${
               showTanks
-                ? 'bg-[#248A3D] text-white dark:bg-[#30D158] dark:text-black'
-                : 'bg-black/[0.06] text-[#1C1C1E] dark:bg-[#2C2C2E] dark:text-white'
+                ? 'bg-[#248A3D] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] dark:bg-[#30D158] dark:text-black'
+                : 'lg-sub-pill text-[#121826] dark:text-white'
             }`}
           >
             <Database className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -501,10 +501,10 @@ export default function MapView({
             type="button"
             aria-pressed={showLeaks}
             onClick={() => setShowLeaks((v) => !v)}
-            className={`ios-press inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-medium whitespace-nowrap tabular-nums sm:px-3 sm:text-[12px] ${
+            className={`ios-press inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-semibold whitespace-nowrap tabular-nums sm:px-3 sm:text-[12px] ${
               showLeaks
-                ? 'bg-[#C93400] text-white dark:bg-[#FF9F0A] dark:text-black'
-                : 'bg-black/[0.06] text-[#1C1C1E] dark:bg-[#2C2C2E] dark:text-white'
+                ? 'bg-[#C93400] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] dark:bg-[#FF9F0A] dark:text-black'
+                : 'lg-sub-pill text-[#121826] dark:text-white'
             }`}
           >
             <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -522,8 +522,8 @@ export default function MapView({
         />
       </div>
 
-      {/* Clean iOS Map Key (icon & color parity with pins) */}
-      <div className="border-t border-black/[0.08] bg-[#F2F2F7] px-3 py-2 dark:border-white/[0.1] dark:bg-black">
+      {/* Frosted Liquid Glass Map Key (clears floating BottomNav capsule) */}
+      <div className="border-t border-black/[0.08] bg-[var(--ios-glass-chrome)] px-3 pt-2 pb-[86px] backdrop-blur-xl dark:border-white/[0.1]">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-[#6C6C70] dark:text-[#98989D]">
           {STATUS_ORDER.map((statusKey) => {
             const meta = STATUS_META[statusKey];

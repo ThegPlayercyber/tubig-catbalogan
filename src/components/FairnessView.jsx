@@ -9,6 +9,7 @@ import {
 import { ACCESS_TYPE_META, FLEET_META } from '../data/appConfig.js';
 import { t } from '../data/i18n.js';
 import PinVerifyModal from './PinVerifyModal.jsx';
+import LiquidSegmentedControl from './LiquidSegmentedControl.jsx';
 
 function formatDateTime(iso) {
   try {
@@ -52,40 +53,18 @@ export default function FairnessView({
   );
 
   return (
-    <main className="flex-1 space-y-4 px-4 pt-3.5 pb-24">
-      {/* True iOS Segmented Control */}
-      <div
-        role="tablist"
-        aria-label={t(lang, 'fair.title')}
-        className="ios-segmented grid grid-cols-2 gap-1"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={subTab === 'queue'}
-          onClick={() => setSubTab('queue')}
-          className={`ios-press min-h-[34px] px-2 text-[13px] font-semibold tabular-nums ${
-            subTab === 'queue'
-              ? 'ios-segmented-thumb'
-              : 'text-[#6C6C70] dark:text-[#98989D]'
-          }`}
-        >
-          {t(lang, 'fair.tabQueue')} ({rankedRequests.length})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={subTab === 'history'}
-          onClick={() => setSubTab('history')}
-          className={`ios-press min-h-[34px] px-2 text-[13px] font-semibold tabular-nums ${
-            subTab === 'history'
-              ? 'ios-segmented-thumb'
-              : 'text-[#6C6C70] dark:text-[#98989D]'
-          }`}
-        >
-          {t(lang, 'fair.tabHistory')} ({deliveryHistory.length})
-        </button>
-      </div>
+    <main className="flex-1 space-y-4 px-4 pt-2.5 pb-40">
+      {/* True iOS Sliding Liquid Glass Segmented Control */}
+      <LiquidSegmentedControl
+        ariaLabel={t(lang, 'fair.title')}
+        value={subTab}
+        onChange={setSubTab}
+        buttonClassName="tabular-nums"
+        options={[
+          { id: 'queue', label: `${t(lang, 'fair.tabQueue')} (${rankedRequests.length})` },
+          { id: 'history', label: `${t(lang, 'fair.tabHistory')} (${deliveryHistory.length})` },
+        ]}
+      />
 
       {subTab === 'queue' ? (
         <section aria-label={t(lang, 'fair.queueHeading')} className="space-y-3">
@@ -313,7 +292,7 @@ export default function FairnessView({
                           className={`ios-press inline-flex min-h-[34px] items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold ${
                             myVote === 'yes'
                               ? 'bg-[#248A3D] text-white dark:bg-[#30D158] dark:text-black'
-                              : 'bg-black/[0.06] text-[#1C1C1E] dark:bg-[#2C2C2E] dark:text-white'
+                              : 'lg-sub-pill text-[#121826] dark:text-white'
                           }`}
                         >
                           <ThumbsUp className="h-3 w-3" aria-hidden="true" />
@@ -326,7 +305,7 @@ export default function FairnessView({
                           className={`ios-press inline-flex min-h-[34px] items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold ${
                             myVote === 'no'
                               ? 'bg-[#D70015] text-white dark:bg-[#FF453A] dark:text-white'
-                              : 'bg-black/[0.06] text-[#1C1C1E] dark:bg-[#2C2C2E] dark:text-white'
+                              : 'lg-sub-pill text-[#121826] dark:text-white'
                           }`}
                         >
                           <ThumbsDown className="h-3 w-3" aria-hidden="true" />
