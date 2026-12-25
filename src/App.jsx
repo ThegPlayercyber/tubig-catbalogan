@@ -371,6 +371,18 @@ export default function App() {
   const anyModalOpen =
     isSearchOpen || isRequestOpen || isSettingsOpen || isQuickSmsOpen;
 
+  useEffect(() => {
+    if (!anyModalOpen) {
+      document.body.style.overflow = '';
+      return undefined;
+    }
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [anyModalOpen]);
+
   const { pullDistance, isRefreshing, justRefreshed } = usePullToRefresh({
     enabled: activeTab === 'schedule' && !anyModalOpen,
   });

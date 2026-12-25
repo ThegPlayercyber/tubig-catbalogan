@@ -709,7 +709,7 @@ export default function ReportView({
                   setTankFeedback(null);
                   setTankUndo(null);
                 }}
-                className="custom-select block w-full min-w-0 bg-transparent pr-10 pl-4 text-[14px] font-medium text-[#1C1C1E] focus:outline-none dark:text-white"
+                className="custom-select block w-full min-w-0 bg-transparent pr-11 pl-4 text-[14px] font-medium text-[#1C1C1E] focus:outline-none dark:text-white"
               >
                 {tanks.map((tk) => (
                   <option key={tk.id} value={tk.id}>
@@ -813,7 +813,9 @@ export default function ReportView({
                     </div>
                     <p className="text-[12.5px] text-[#6C6C70] tabular-nums dark:text-[#98989D]">
                       {activeTank.purok} · {activeTank.id} ·{' '}
-                      {activeTank.capacityLiters.toLocaleString()} L
+                      <span className="whitespace-nowrap">
+                        {activeTank.capacityLiters.toLocaleString()} L
+                      </span>
                     </p>
                     <p className="text-[12px] text-[#8E8E93] tabular-nums">
                       {activeTank.label} ·{' '}

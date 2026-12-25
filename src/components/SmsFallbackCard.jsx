@@ -86,6 +86,11 @@ export default function SmsFallbackCard({
               <span>{t(lang, 'sms.hotlineLabel', { number: hotline })}</span>
               <span>{t(lang, 'sms.charCount', { count: smsBody.length })}</span>
             </div>
+            {smsBody.includes('PINXXXX') && (
+              <p className="mt-1.5 text-[11.5px] leading-snug font-medium text-[#B25000] dark:text-[#FF9F0A]">
+                {t(lang, 'sms.pinHint')}
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-2">
