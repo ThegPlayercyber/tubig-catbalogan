@@ -10,6 +10,7 @@ import {
 import { SMS_HOTLINE_NUMBER } from '../data/catbaloganData.js';
 import { t } from '../data/i18n.js';
 import { buildSmsHref } from '../utils/smsProtocol.js';
+import { playLiquidTap } from '../utils/liquidSound.js';
 
 export default function SmsFallbackCard({
   lang,
@@ -26,6 +27,7 @@ export default function SmsFallbackCard({
     try {
       await navigator.clipboard.writeText(smsBody);
       setCopied(true);
+      playLiquidTap('confirm');
     } catch {
       try {
         const ta = document.createElement('textarea');
@@ -102,7 +104,7 @@ export default function SmsFallbackCard({
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#248A3D] dark:text-[#30D158]" aria-hidden="true" />
+                  <Check className="lg-icon-pop h-3.5 w-3.5 text-[#248A3D] dark:text-[#30D158]" aria-hidden="true" />
                   {t(lang, 'sms.copied')}
                 </>
               ) : (

@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react';
+import {
+  MOTION_CHANGE_EVENT,
+  isReducedMotionActive,
+} from '../utils/motionPrefs.js';
 
 /**
  * Scroll-driven chrome state (Apple iOS 26 Pillar 3 & Pillar 5):
@@ -18,15 +22,7 @@ export function useScrollChrome(resetKey) {
     let lastY = window.scrollY || 0;
     let deltaAccum = 0;
     let rafId = 0;
-    let reducedMotion = false;
-
-    try {
-      reducedMotion = Boolean(
-        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
-      );
-    } catch {
-      reducedMotion = false;
-    }
+    let reducedMotion = isReducedMotionActive();
 
     const update = () => {
       rafId = 0;
@@ -54,7 +50,7 @@ export function useScrollChrome(resetKey) {
 
       setState((prev) => {
         let nextMinimized = prev.isMinimized;
-        if (deltaAccum >= 28 && y > 56) {
+        if (deltaAccum >= 24 && y > 48) {
           nextMinimized = true;
           deltaAccum = 0;
         } else if (deltaAccum <= -14) {
@@ -74,9 +70,20 @@ export function useScrollChrome(resetKey) {
       }
     };
 
+    const onMotionChange = () => {
+      reducedMotion = isReducedMotionActive();
+      if (reducedMotion) {
+        setState((prev) =>
+          prev.isMinimized ? { ...prev, isMinimized: false } : prev
+        );
+      }
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener(MOTION_CHANGE_EVENT, onMotionChange);
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener(MOTION_CHANGE_EVENT, onMotionChange);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [resetKey]);

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { ChevronRight, ExternalLink, Map as MapIcon, MapPin, WifiOff } from 'lucide-react';
 import { t } from '../data/i18n.js';
 
@@ -25,6 +26,12 @@ export default function BarangayMapCard({
     `${lat},${lng}`
   )}`;
 
+  const [iframeLoaded, setIframeLoaded] = useState(false);
+
+  useEffect(() => {
+    setIframeLoaded(false);
+  }, [schedule?.id, lat, lng, hideEmbed, isOnline]);
+
   return (
     <section
       aria-label={t(lang, 'detail.mapTitle')}
@@ -47,20 +54,39 @@ export default function BarangayMapCard({
         </div>
       </div>
 
-      {/* Keyless Google Maps Embed (or Offline Fallback) */}
+      {/* Keyless Google Maps Embed with calm shimmer loading + cross-fade */}
       <div
         className="relative z-0 h-[200px] w-full overflow-hidden bg-[#D3DFEC] dark:bg-[#161C26]"
         style={{ contain: 'layout paint', isolation: 'isolate' }}
       >
         {isOnline && hasCoords && !hideEmbed ? (
-          <iframe
-            key={`${schedule.id}-${lat}-${lng}`}
-            title={`${schedule.barangay} — ${schedule.dropOff}`}
-            src={embedUrl}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            className="h-[200px] w-full border-0 bg-[#D3DFEC] dark:bg-[#161C26]"
-          />
+          <>
+            {!iframeLoaded && (
+              <div
+                aria-hidden="true"
+                className="lg-shimmer absolute inset-0 flex flex-col items-center justify-center gap-1.5"
+              >
+                <MapPin
+                  className="h-5 w-5 text-[#007AFF]/70 dark:text-[#0A84FF]/80"
+                  strokeWidth={1.85}
+                />
+                <span className="text-[11.5px] font-medium text-[#4E5B6E] tabular-nums dark:text-[#A1ACBD]">
+                  {coordsLabel}
+                </span>
+              </div>
+            )}
+            <iframe
+              key={`${schedule.id}-${lat}-${lng}`}
+              title={`${schedule.barangay} — ${schedule.dropOff}`}
+              src={embedUrl}
+              loading="lazy"
+              onLoad={() => setIframeLoaded(true)}
+              referrerPolicy="no-referrer-when-downgrade"
+              className={`relative z-[1] h-[200px] w-full border-0 bg-transparent transition-opacity duration-300 ${
+                iframeLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          </>
         ) : hideEmbed ? (
           <div className="flex h-full flex-col items-center justify-center px-5 text-center opacity-70">
             <MapPin

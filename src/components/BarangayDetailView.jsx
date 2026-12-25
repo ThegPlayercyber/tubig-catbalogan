@@ -20,6 +20,8 @@ import {
 import { t } from '../data/i18n.js';
 import { getRemainingContainers } from '../utils/advisoryFormatter.js';
 import { getDeliveryTimingEstimate } from '../utils/barangayEstimates.js';
+import { playLiquidTap } from '../utils/liquidSound.js';
+import AnimatedNumber from './AnimatedNumber.jsx';
 import BarangayMapCard from './BarangayMapCard.jsx';
 
 function formatShortDateTime(iso) {
@@ -126,11 +128,15 @@ export default function BarangayDetailView({
 
         <button
           type="button"
-          onClick={onToggleHome}
+          onClick={() => {
+            if (!isHome) playLiquidTap('confirm');
+            else playLiquidTap('tap');
+            onToggleHome();
+          }}
           aria-pressed={isHome}
           className={`ios-press mt-0.5 inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold ${
             isHome
-              ? 'bg-[#007AFF]/[0.14] text-[#007AFF] ring-1 ring-[#007AFF]/25 dark:bg-[#0A84FF]/[0.22] dark:text-[#409CFF]'
+              ? 'lg-pop-burst bg-[#007AFF]/[0.14] text-[#007AFF] ring-1 ring-[#007AFF]/25 dark:bg-[#0A84FF]/[0.22] dark:text-[#409CFF]'
               : 'lg-sub-pill text-[#121826] dark:text-white'
           }`}
         >
@@ -147,7 +153,9 @@ export default function BarangayDetailView({
           >
             <span
               className={`h-[8px] w-[8px] rounded-full ${status.dotClass} ${
-                schedule.status === 'distributing' ? 'status-dot-pulse' : ''
+                schedule.status === 'distributing' || schedule.status === 'en_route'
+                  ? 'lg-live-ring status-dot-pulse'
+                  : ''
               }`}
               aria-hidden="true"
             />
@@ -211,12 +219,21 @@ export default function BarangayDetailView({
           <div className="space-y-1">
             <div className="flex items-center justify-between gap-2 text-[12px] font-medium tabular-nums">
               <span className="truncate text-[#6C6C70] dark:text-[#98989D]">
-                {t(lang, 'tally.containersLeft', { count: remainingContainers })}
+                {t(lang, 'tally.containersLeft', { count: '__COUNT__' })
+                  .split('__COUNT__')
+                  .map((part, idx, arr) => (
+                    <span key={idx}>
+                      {part}
+                      {idx < arr.length - 1 && <AnimatedNumber value={remainingContainers} />}
+                    </span>
+                  ))}
                 {householdsServed > 0
                   ? ` · ${t(lang, 'tally.served', { count: householdsServed })}`
                   : ''}
               </span>
-              <span className={`shrink-0 ${tankMeta.textClass}`}>{percent}%</span>
+              <span className={`shrink-0 ${tankMeta.textClass}`}>
+                <AnimatedNumber value={percent} />%
+              </span>
             </div>
             <div
               className="h-[6px] w-full overflow-hidden rounded-full bg-[#0F2342]/[0.1] dark:bg-white/[0.14]"
@@ -400,10 +417,13 @@ export default function BarangayDetailView({
                   <button
                     type="button"
                     aria-pressed={myDeliveryVote === 'yes'}
-                    onClick={() => onVoteDelivery?.(lastDelivery.id, 'yes')}
+                    onClick={() => {
+                      if (myDeliveryVote !== 'yes') playLiquidTap('confirm');
+                      onVoteDelivery?.(lastDelivery.id, 'yes');
+                    }}
                     className={`ios-press inline-flex min-h-[34px] items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold ${
                       myDeliveryVote === 'yes'
-                        ? 'bg-[#248A3D] text-white dark:bg-[#30D158] dark:text-black'
+                        ? 'lg-pop-burst bg-[#248A3D] text-white dark:bg-[#30D158] dark:text-black'
                         : 'lg-sub-pill text-[#121826] dark:text-white'
                     }`}
                   >

@@ -1,5 +1,6 @@
 // Zero-asset synthesized Web Audio API Apple-style glass droplet tap + gentle haptic feedback.
 // Default OFF so the civic app stays silent in public spaces unless enabled in Settings.
+import { isReducedMotionActive } from './motionPrefs.js';
 
 export const SOUND_STORAGE_KEY = 'tubig_catbalogan_sound';
 
@@ -36,17 +37,17 @@ function getAudioContext() {
 
 export function playLiquidTap(kind = 'tap', forceSound = false) {
   if (typeof window === 'undefined') return;
-  try {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
-      return;
-    }
-  } catch {
-    // Ignore matchMedia errors.
-  }
+  if (isReducedMotionActive()) return;
 
   // Gentle mobile micro-haptic pulse (silent, hardware-gated)
   try {
-    window.navigator?.vibrate?.(kind === 'confirm' ? 10 : 5);
+    if (kind === 'error') {
+      window.navigator?.vibrate?.([12, 35, 12]);
+    } else if (kind === 'confirm') {
+      window.navigator?.vibrate?.(10);
+    } else {
+      window.navigator?.vibrate?.(5);
+    }
   } catch {
     // Ignore unsupported vibrate errors.
   }
@@ -60,6 +61,20 @@ export function playLiquidTap(kind = 'tap', forceSound = false) {
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
+
+    if (kind === 'error') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(150, now + 0.075);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+      return;
+    }
 
     if (kind === 'confirm') {
       osc.type = 'sine';

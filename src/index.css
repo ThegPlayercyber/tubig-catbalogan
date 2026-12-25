@@ -12,7 +12,7 @@
   --ios-surface: rgba(246, 249, 253, 0.84);
   --ios-surface-solid: #f4f7fb;
   --ios-surface-elevated: rgba(250, 252, 255, 0.92);
-  --ios-glass-chrome: rgba(244, 248, 253, 0.86);
+  --ios-glass-chrome: rgba(244, 248, 253, 0.92);
   --ios-glass-active-pill: rgba(255, 255, 255, 0.92);
   --ios-glass-sub-pill: rgba(255, 255, 255, 0.68);
   --ios-glass-border: rgba(15, 23, 42, 0.1);
@@ -57,7 +57,7 @@ html.dark {
   --ios-surface: rgba(24, 29, 38, 0.84);
   --ios-surface-solid: #161b24;
   --ios-surface-elevated: rgba(34, 40, 52, 0.9);
-  --ios-glass-chrome: rgba(24, 30, 40, 0.86);
+  --ios-glass-chrome: rgba(20, 26, 36, 0.92);
   --ios-glass-active-pill: rgba(255, 255, 255, 0.2);
   --ios-glass-sub-pill: rgba(255, 255, 255, 0.12);
   --ios-glass-border: rgba(255, 255, 255, 0.15);
@@ -713,30 +713,203 @@ html.dark .catbalogan-map .leaflet-control-attribution a {
   animation-delay: 90ms;
 }
 
+/* Functional Micro-Interactions: Error Shake, Reaction Burst, Shimmer, Tab Enter, Idle Float */
+@keyframes lgShakeX {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes lgPopBurst {
+  0% {
+    transform: scale(0.84);
+  }
+  45% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes lgHaloRing {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes lgShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes lgTabEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lgIdleFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.lg-shake-x {
+  animation: lgShakeX 260ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.lg-pop-burst {
+  position: relative;
+  animation: lgPopBurst 320ms var(--lg-spring-snappy) both;
+}
+
+.lg-pop-burst::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid currentColor;
+  pointer-events: none;
+  animation: lgHaloRing 380ms ease-out both;
+}
+
+.lg-icon-pop {
+  animation: lgPopBurst 280ms var(--lg-spring-snappy) both;
+}
+
+.lg-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(211, 223, 236, 0.55) 25%,
+    rgba(246, 249, 253, 0.92) 50%,
+    rgba(211, 223, 236, 0.55) 75%
+  );
+  background-size: 200% 100%;
+  animation: lgShimmer 1.5s linear infinite;
+}
+
+html.dark .lg-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(24, 30, 40, 0.72) 25%,
+    rgba(52, 62, 78, 0.78) 50%,
+    rgba(24, 30, 40, 0.72) 75%
+  );
+  background-size: 200% 100%;
+}
+
+.lg-tab-enter {
+  animation: lgTabEnter 190ms var(--lg-ease-out);
+}
+
+.lg-idle-float {
+  animation: lgIdleFloat 3.2s ease-in-out infinite;
+}
+
+/* Liquid Tank Wave Slosh & Live Delivery Pulsing Ring */
+@keyframes lgWaveSlosh {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes lgLiveRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.68;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.lg-wave-slosh {
+  animation: lgWaveSlosh 3.6s linear infinite;
+}
+
+.lg-live-ring {
+  position: relative;
+}
+
+.lg-live-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: inherit;
+  pointer-events: none;
+  animation: lgLiveRing 1.8s cubic-bezier(0.2, 0.7, 0.4, 1) infinite;
+}
+
 .status-dot-pulse {
   animation: subtlePulse 1.8s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .status-dot-pulse,
-  .lg-backdrop-in,
-  .lg-materialize-in,
-  .lg-sheet-in,
-  .lg-reveal-up {
-    animation: none !important;
-    filter: none !important;
-  }
+/* Explicit in-app Reduce Motion toggle (Settings -> Reduce Motion) */
+html.reduce-motion .status-dot-pulse,
+html.reduce-motion .lg-backdrop-in,
+html.reduce-motion .lg-materialize-in,
+html.reduce-motion .lg-sheet-in,
+html.reduce-motion .lg-reveal-up,
+html.reduce-motion .lg-shake-x,
+html.reduce-motion .lg-pop-burst,
+html.reduce-motion .lg-pop-burst::after,
+html.reduce-motion .lg-icon-pop,
+html.reduce-motion .lg-shimmer,
+html.reduce-motion .lg-tab-enter,
+html.reduce-motion .lg-idle-float,
+html.reduce-motion .lg-wave-slosh,
+html.reduce-motion .lg-live-ring::after {
+  animation: none !important;
+  filter: none !important;
+}
 
-  .lg-specular::before {
-    transition: none !important;
-  }
+html.reduce-motion .lg-pop-burst::after,
+html.reduce-motion .lg-live-ring::after {
+  display: none !important;
+}
 
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
 }
 
 @media (prefers-reduced-transparency: reduce) {

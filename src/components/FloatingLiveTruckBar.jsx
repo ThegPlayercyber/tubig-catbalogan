@@ -59,7 +59,9 @@ export default function FloatingLiveTruckBar({
             />
             <span
               className={`absolute right-0 bottom-0 h-[9px] w-[9px] rounded-full ring-2 ring-white/90 dark:ring-[#1c222c] ${status.dotClass} ${
-                schedule.status === 'distributing' ? 'status-dot-pulse' : ''
+                schedule.status === 'distributing' || schedule.status === 'en_route'
+                  ? 'lg-live-ring status-dot-pulse'
+                  : ''
               }`}
             />
           </span>

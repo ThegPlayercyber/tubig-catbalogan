@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { Check, RefreshCw, X } from 'lucide-react';
 import TopBar from './components/TopBar.jsx';
 import OfflineBanner from './components/OfflineBanner.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
@@ -19,12 +19,18 @@ import { t } from './data/i18n.js';
 import { useWaterStore } from './context/WaterStoreContext.jsx';
 import { useScrollChrome } from './hooks/useScrollChrome.js';
 import { useLiquidSpecularity } from './hooks/useLiquidSpecularity.js';
+import { usePullToRefresh } from './hooks/usePullToRefresh.js';
 import { getBarangaySnapshot } from './utils/barangayEstimates.js';
 import {
   getSoundEnabled,
   playLiquidTap,
   setSoundEnabled as persistSoundEnabled,
 } from './utils/liquidSound.js';
+import {
+  applyReduceMotionClass,
+  getReduceMotion,
+  setReduceMotion as persistReduceMotion,
+} from './utils/motionPrefs.js';
 import {
   buildLeakSms,
   buildReqSms,
@@ -92,13 +98,23 @@ export default function App() {
   });
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [soundEnabled, setSoundEnabledState] = useState(() => getSoundEnabled());
+  const [reduceMotion, setReduceMotionState] = useState(() => getReduceMotion());
   const shellRef = useRef(null);
   useLiquidSpecularity(shellRef);
+
+  useEffect(() => {
+    applyReduceMotionClass(reduceMotion);
+  }, [reduceMotion]);
 
   const handleChangeSoundEnabled = useCallback((next) => {
     setSoundEnabledState(next);
     persistSoundEnabled(next);
     if (next) playLiquidTap('toggle', true);
+  }, []);
+
+  const handleChangeReduceMotion = useCallback((next) => {
+    setReduceMotionState(next);
+    persistReduceMotion(next);
   }, []);
 
   const [activeTab, setActiveTab] = useState('schedule');
@@ -355,6 +371,10 @@ export default function App() {
   const anyModalOpen =
     isSearchOpen || isRequestOpen || isSettingsOpen || isQuickSmsOpen;
 
+  const { pullDistance, isRefreshing, justRefreshed } = usePullToRefresh({
+    enabled: activeTab === 'schedule' && !anyModalOpen,
+  });
+
   const showFloatingLiveBar =
     activeSchedule &&
     activeTab !== 'map' &&
@@ -396,7 +416,48 @@ export default function App() {
         </div>
 
         {activeTab === 'schedule' && activeSchedule && (
-          <main className="flex-1 space-y-3 px-4 pt-2 pb-40">
+          <main
+            key="tab-schedule"
+            className="lg-tab-enter flex-1 space-y-3 px-4 pt-2 pb-44"
+          >
+            {/* Elastic Pull-to-Refresh droplet indicator */}
+            {(pullDistance > 0 || isRefreshing || justRefreshed) && (
+              <div
+                aria-live="polite"
+                className="flex items-center justify-center transition-all duration-200"
+                style={{
+                  height:
+                    isRefreshing || justRefreshed
+                      ? '38px'
+                      : `${Math.max(0, pullDistance * 0.65)}px`,
+                }}
+              >
+                <span className="lg-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold text-[#007AFF] dark:text-[#409CFF]">
+                  {justRefreshed ? (
+                    <>
+                      <Check className="lg-icon-pop h-3.5 w-3.5 text-[#248A3D] dark:text-[#30D158]" strokeWidth={2.4} aria-hidden="true" />
+                      <span className="text-[#248A3D] dark:text-[#30D158]">
+                        {t(lang, 'ptr.refreshed')}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
+                        style={
+                          isRefreshing
+                            ? undefined
+                            : { transform: `rotate(${Math.min(270, pullDistance * 4)}deg)` }
+                        }
+                        aria-hidden="true"
+                      />
+                      <span>{t(lang, 'ptr.pulling')}</span>
+                    </>
+                  )}
+                </span>
+              </div>
+            )}
+
             {/* Dismissible First-Time Quick-Start Hint */}
             {showOnboarding && (
               <section
@@ -444,18 +505,17 @@ export default function App() {
           <main className="flex flex-1 flex-col pb-0">
             <Suspense
               fallback={
-                <div className="flex flex-1 flex-col items-center justify-center px-6 py-20 text-center">
-                  <Loader2
-                    className="mb-3 h-7 w-7 animate-spin text-[#007AFF] dark:text-[#0A84FF]"
-                    strokeWidth={1.9}
-                    aria-hidden="true"
-                  />
-                  <p className="text-[15px] font-semibold text-[#121826] dark:text-white">
-                    {t(lang, 'map.loading')}
-                  </p>
-                  <p className="mt-1 max-w-xs text-[13px] text-[#4E5B6E] dark:text-[#A1ACBD]">
-                    {t(lang, 'map.loadingSub')}
-                  </p>
+                <div className="flex flex-1 flex-col space-y-3 p-4 pb-28">
+                  <div className="lg-shimmer h-[44px] w-full rounded-full" />
+                  <div className="lg-shimmer h-[380px] w-full rounded-[22px]" />
+                  <div className="space-y-1 text-center">
+                    <p className="text-[14px] font-semibold text-[#121826] dark:text-white">
+                      {t(lang, 'map.loading')}
+                    </p>
+                    <p className="text-[12.5px] text-[#4E5B6E] dark:text-[#A1ACBD]">
+                      {t(lang, 'map.loadingSub')}
+                    </p>
+                  </div>
                 </div>
               }
             >
@@ -619,6 +679,8 @@ export default function App() {
           onChangeDemoMode={setDemoMode}
           soundEnabled={soundEnabled}
           onChangeSoundEnabled={handleChangeSoundEnabled}
+          reduceMotion={reduceMotion}
+          onChangeReduceMotion={handleChangeReduceMotion}
           syncBackend={syncBackend}
           realtimeStatus={realtimeStatus}
           onOpenSmsFallback={() => setIsQuickSmsOpen(true)}

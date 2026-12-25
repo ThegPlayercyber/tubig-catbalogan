@@ -26,6 +26,8 @@ export default function SettingsModal({
   onChangeDemoMode,
   soundEnabled = false,
   onChangeSoundEnabled,
+  reduceMotion = false,
+  onChangeReduceMotion,
   syncBackend = 'localStorage',
   realtimeStatus = 'local',
   onOpenSmsFallback,
@@ -169,6 +171,41 @@ export default function SettingsModal({
                   style={{
                     '--lg-knob-x': soundEnabled ? 'translateX(20px)' : 'translateX(0px)',
                     transform: soundEnabled ? 'translateX(20px)' : 'translateX(0px)',
+                  }}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+
+            <div className="ios-hairline-b flex items-center justify-between gap-3 px-4 py-3">
+              <div className="min-w-0">
+                <span className="block text-[15px] font-normal text-[#121826] dark:text-white">
+                  {t(lang, 'settings.reduceMotion')}
+                </span>
+                <span className="block text-[11.5px] leading-snug text-[#4E5B6E] dark:text-[#A1ACBD]">
+                  {t(lang, 'settings.reduceMotionHint')}
+                </span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={reduceMotion}
+                aria-label={t(lang, 'settings.reduceMotion')}
+                onClick={() => {
+                  onChangeReduceMotion?.(!reduceMotion);
+                  if (reduceMotion) playLiquidTap('toggle');
+                }}
+                className={`relative inline-flex h-[31px] w-[51px] shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${
+                  reduceMotion
+                    ? 'bg-[#007AFF] dark:bg-[#0A84FF]'
+                    : 'bg-black/[0.16] dark:bg-white/[0.22]'
+                }`}
+              >
+                <span
+                  className="lg-switch-knob h-[27px] w-[27px] rounded-full bg-white shadow-sm"
+                  style={{
+                    '--lg-knob-x': reduceMotion ? 'translateX(20px)' : 'translateX(0px)',
+                    transform: reduceMotion ? 'translateX(20px)' : 'translateX(0px)',
                   }}
                   aria-hidden="true"
                 />

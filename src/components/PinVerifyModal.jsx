@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { AlertCircle, X } from 'lucide-react';
 import { t } from '../data/i18n.js';
 import { UNIVERSAL_BARANGAY_PIN } from '../data/catbaloganData.js';
+import { playLiquidTap } from '../utils/liquidSound.js';
 
 export default function PinVerifyModal({ request, lang, demoMode = false, onClose, onVerify }) {
   const [pin, setPin] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [shakeTick, setShakeTick] = useState(0);
 
   useEffect(() => {
     setPin('');
@@ -28,8 +30,11 @@ export default function PinVerifyModal({ request, lang, demoMode = false, onClos
     const res = onVerify(request.id, pin);
     if (!res.ok) {
       setErrorMsg(t(lang, 'pin.invalid'));
+      setShakeTick((n) => n + 1);
+      playLiquidTap('error');
       return;
     }
+    playLiquidTap('confirm');
     onClose();
   };
 
@@ -73,7 +78,10 @@ export default function PinVerifyModal({ request, lang, demoMode = false, onClos
         </div>
 
         <form onSubmit={handleSubmit} className="mt-2 space-y-3">
-          <div className="ios-card p-4">
+          <div
+            key={shakeTick}
+            className={`ios-card p-4 ${shakeTick > 0 && errorMsg ? 'lg-shake-x' : ''}`}
+          >
             <label
               htmlFor="brgy-pin-input"
               className="mb-2 block text-center text-[13px] font-medium text-[#6C6C70] dark:text-[#98989D]"

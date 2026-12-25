@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Check, Copy, Cpu, Printer, X } from 'lucide-react';
 import { t } from '../data/i18n.js';
+import { playLiquidTap } from '../utils/liquidSound.js';
 
 export default function TankQrPosterModal({ tank, lang, onClose }) {
   const [copied, setCopied] = useState(false);
@@ -17,6 +18,7 @@ export default function TankQrPosterModal({ tank, lang, onClose }) {
     try {
       await navigator.clipboard.writeText(tankUrl);
       setCopied(true);
+      playLiquidTap('confirm');
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
@@ -109,7 +111,7 @@ export default function TankQrPosterModal({ tank, lang, onClose }) {
           >
             {copied ? (
               <>
-                <Check className="h-4 w-4 text-[#248A3D] dark:text-[#30D158]" strokeWidth={2.2} aria-hidden="true" />
+                <Check className="lg-icon-pop h-4 w-4 text-[#248A3D] dark:text-[#30D158]" strokeWidth={2.2} aria-hidden="true" />
                 {t(lang, 'qr.copied')}
               </>
             ) : (

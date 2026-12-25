@@ -19,8 +19,8 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/',
         scope: '/',
-        background_color: '#FFFFFF',
-        theme_color: '#0F172A',
+        background_color: '#DFE7F0',
+        theme_color: '#DFE7F0',
         icons: [
           {
             src: '/icon-192.png',
@@ -39,7 +39,22 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
         navigateFallback: '/index.html',
+        skipWaiting: true,
+        clientsClaim: true,
         cleanupOutdatedCaches: true,
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'html-pages',
+              networkTimeoutSeconds: 3,
+              expiration: {
+                maxEntries: 8,
+              },
+            },
+          },
+        ],
       },
     }),
   ],

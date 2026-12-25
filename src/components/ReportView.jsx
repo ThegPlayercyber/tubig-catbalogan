@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Camera,
+  Check,
   CheckCircle2,
   ChevronDown,
   LocateFixed,
@@ -8,6 +9,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import AnimatedNumber from './AnimatedNumber.jsx';
 import {
   COMPLAINT_CATEGORIES,
   LEAK_SEVERITIES,
@@ -26,6 +28,7 @@ import { buildLeakSms, buildTankSms } from '../utils/smsProtocol.js';
 import SmsFallbackCard from './SmsFallbackCard.jsx';
 import TankQrPosterModal from './TankQrPosterModal.jsx';
 import LiquidSegmentedControl from './LiquidSegmentedControl.jsx';
+import { playLiquidTap } from '../utils/liquidSound.js';
 
 function formatTicketTime(iso) {
   try {
@@ -91,6 +94,7 @@ export default function ReportView({
   const [compMessage, setCompMessage] = useState('');
   const [compContact, setCompContact] = useState('');
   const [compError, setCompError] = useState('');
+  const [compShakeTick, setCompShakeTick] = useState(0);
   const [compSuccess, setCompSuccess] = useState(null);
 
   // Leak state
@@ -103,6 +107,7 @@ export default function ReportView({
   const [leakGpsUsed, setLeakGpsUsed] = useState(false);
   const [leakGpsNote, setLeakGpsNote] = useState('');
   const [leakError, setLeakError] = useState('');
+  const [leakShakeTick, setLeakShakeTick] = useState(0);
   const [leakSuccess, setLeakSuccess] = useState(null);
 
   // Tank QR state
@@ -113,7 +118,15 @@ export default function ReportView({
   const [tankPinTarget, setTankPinTarget] = useState(null);
   const [tankPin, setTankPin] = useState('');
   const [tankPinError, setTankPinError] = useState('');
+  const [tankShakeTick, setTankShakeTick] = useState(0);
   const [tankFeedback, setTankFeedback] = useState(null);
+  const [tankUndo, setTankUndo] = useState(null);
+
+  useEffect(() => {
+    if (!tankUndo) return undefined;
+    const timer = window.setTimeout(() => setTankUndo(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [tankUndo]);
 
   useEffect(() => {
     if (initialSubTab) setSubTab(initialSubTab);
@@ -134,6 +147,8 @@ export default function ReportView({
 
     if (!compMessage.trim()) {
       setCompError(t(lang, 'comp.missingMessage'));
+      setCompShakeTick((n) => n + 1);
+      playLiquidTap('error');
       return;
     }
 
@@ -146,6 +161,7 @@ export default function ReportView({
     });
 
     if (res.ok) {
+      playLiquidTap('confirm');
       setCompSuccess(res.ticket);
       setCompMessage('');
       setCompContact('');
@@ -197,6 +213,8 @@ export default function ReportView({
 
     if (!leakLandmark.trim()) {
       setLeakError(t(lang, 'leak.missingLandmark'));
+      setLeakShakeTick((n) => n + 1);
+      playLiquidTap('error');
       return;
     }
 
@@ -211,6 +229,7 @@ export default function ReportView({
     });
 
     if (res.ok) {
+      playLiquidTap('confirm');
       setLeakSuccess(res.ticket);
       setLeakLandmark('');
       setLeakMessage('');
@@ -238,9 +257,14 @@ export default function ReportView({
     );
     if (!res.ok) {
       setTankPinError(t(lang, 'pin.invalid'));
+      setTankShakeTick((n) => n + 1);
+      playLiquidTap('error');
       return;
     }
+    playLiquidTap('confirm');
 
+    const prevLevel = tankPinTarget.tank.level;
+    const confirmedPin = tankPin;
     setTankFeedback({
       boosted: res.boostedFairness,
       message: res.boostedFairness
@@ -250,11 +274,20 @@ export default function ReportView({
             level: t(lang, QR_TANK_LEVEL_META[res.newLevel].labelKey),
           }),
     });
+    if (prevLevel !== res.newLevel) {
+      setTankUndo({
+        tankId: res.tankId,
+        prevLevel,
+        pin: confirmedPin,
+      });
+    } else {
+      setTankUndo(null);
+    }
     setTankPinTarget(null);
   };
 
   return (
-    <main className="flex-1 space-y-4 px-4 pt-2.5 pb-40">
+    <main className="lg-tab-enter flex-1 space-y-4 px-4 pt-2.5 pb-44">
       {/* True iOS 3-Way Sliding Liquid Glass Segmented Control */}
       <LiquidSegmentedControl
         ariaLabel={t(lang, 'rep.title')}
@@ -395,7 +428,11 @@ export default function ReportView({
             </div>
 
             {compError && (
-              <p role="alert" className="px-1 text-[13px] font-medium text-[#D70015] dark:text-[#FF453A]">
+              <p
+                key={compShakeTick}
+                role="alert"
+                className="lg-shake-x px-1 text-[13px] font-medium text-[#D70015] dark:text-[#FF453A]"
+              >
                 {compError}
               </p>
             )}
@@ -405,10 +442,12 @@ export default function ReportView({
                 role="status"
                 className="flex items-start gap-2 rounded-[12px] bg-[#248A3D]/[0.1] px-3.5 py-2.5 text-[13px] text-[#1C1C1E] dark:bg-[#30D158]/[0.18] dark:text-white"
               >
-                <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#248A3D] dark:text-[#30D158]"
-                  aria-hidden="true"
-                />
+                <span className="lg-pop-burst mt-0.5 inline-flex shrink-0 rounded-full text-[#248A3D] dark:text-[#30D158]">
+                  <CheckCircle2
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  />
+                </span>
                 <span>
                   <strong className="font-semibold">
                     {t(lang, 'comp.createdTitle', { id: compSuccess.id })}
@@ -603,7 +642,11 @@ export default function ReportView({
             </div>
 
             {leakError && (
-              <p role="alert" className="px-1 text-[13px] font-medium text-[#D70015] dark:text-[#FF453A]">
+              <p
+                key={leakShakeTick}
+                role="alert"
+                className="lg-shake-x px-1 text-[13px] font-medium text-[#D70015] dark:text-[#FF453A]"
+              >
                 {leakError}
               </p>
             )}
@@ -613,10 +656,12 @@ export default function ReportView({
                 role="status"
                 className="flex items-start gap-2 rounded-[12px] bg-[#248A3D]/[0.1] px-3.5 py-2.5 text-[13px] text-[#1C1C1E] dark:bg-[#30D158]/[0.18] dark:text-white"
               >
-                <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#248A3D] dark:text-[#30D158]"
-                  aria-hidden="true"
-                />
+                <span className="lg-pop-burst mt-0.5 inline-flex shrink-0 rounded-full text-[#248A3D] dark:text-[#30D158]">
+                  <CheckCircle2
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  />
+                </span>
                 <span>
                   <strong className="font-semibold">
                     {t(lang, 'leak.createdTitle', { id: leakSuccess.id })}
@@ -650,92 +695,169 @@ export default function ReportView({
       {/* --- SUB-TAB 3: TANK QR CHECK-IN --- */}
       {subTab === 'qr' && activeTank && (
         <div className="space-y-4">
-          {/* Select / Simulate QR Scan row */}
-          <div className="ios-card relative overflow-hidden">
-            <label htmlFor="tank-qr-select" className="sr-only">
-              {t(lang, 'qr.selectLabel')}
-            </label>
-            <select
-              id="tank-qr-select"
-              value={activeTank.id}
-              onChange={(e) => {
-                setSelectedTankId(e.target.value);
-                setTankFeedback(null);
-              }}
-              className="custom-select block w-full min-w-0 bg-transparent pr-10 pl-4 text-[14px] font-medium text-[#1C1C1E] focus:outline-none dark:text-white"
-            >
-              {tanks.map((tk) => (
-                <option key={tk.id} value={tk.id}>
-                  {tk.barangay} ({tk.purok}) · {tk.id.replace(/^BRGY-/, '')}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-[#8E8E93]"
-              aria-hidden="true"
-            />
-          </div>
-
-          {/* Active Tank Card */}
-          <section className="ios-card space-y-3 p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-[#1C1C1E] dark:text-white">
-                  {activeTank.barangay}
-                </h2>
-                <p className="text-[13px] text-[#6C6C70] tabular-nums dark:text-[#98989D]">
-                  {activeTank.purok} · {activeTank.id} ·{' '}
-                  {activeTank.capacityLiters.toLocaleString()} L
-                </p>
-                {fromDeepLink && initialTankId === activeTank.id && (
-                  <p className="mt-1 text-[12px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
-                    {t(lang, 'qr.deepLinkBadge')}
-                  </p>
-                )}
-              </div>
-
-              <span
-                className={`inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium ${
-                  (QR_TANK_LEVEL_META[activeTank.level] || QR_TANK_LEVEL_META.half)
-                    .textClass
-                }`}
+          {/* Select / Simulate QR Scan row + QR Poster shortcut */}
+          <div className="flex items-center gap-2">
+            <div className="ios-card relative min-w-0 flex-1 overflow-hidden">
+              <label htmlFor="tank-qr-select" className="sr-only">
+                {t(lang, 'qr.selectLabel')}
+              </label>
+              <select
+                id="tank-qr-select"
+                value={activeTank.id}
+                onChange={(e) => {
+                  setSelectedTankId(e.target.value);
+                  setTankFeedback(null);
+                  setTankUndo(null);
+                }}
+                className="custom-select block w-full min-w-0 bg-transparent pr-10 pl-4 text-[14px] font-medium text-[#1C1C1E] focus:outline-none dark:text-white"
               >
-                <span
-                  className={`h-[7px] w-[7px] rounded-full ${
-                    (QR_TANK_LEVEL_META[activeTank.level] || QR_TANK_LEVEL_META.half)
-                      .dotClass
-                  }`}
-                  aria-hidden="true"
-                />
-                {t(
-                  lang,
-                  (QR_TANK_LEVEL_META[activeTank.level] || QR_TANK_LEVEL_META.half)
-                    .shortLabelKey
-                )}
-              </span>
+                {tanks.map((tk) => (
+                  <option key={tk.id} value={tk.id}>
+                    {tk.barangay} ({tk.purok}) · {tk.id.replace(/^BRGY-/, '')}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-[#8E8E93]"
+                aria-hidden="true"
+              />
             </div>
 
-            <p className="text-[12.5px] text-[#8E8E93] tabular-nums">
-              {activeTank.label} ·{' '}
-              {t(lang, 'qr.lastUpdated', {
-                time: formatTicketTime(activeTank.lastUpdated),
-              })}
-              {activeTank.syncState === 'pending' && ` · ${t(lang, 'sync.pending')}`}
-              {activeTank.syncState === 'synced' && ` · ${t(lang, 'sync.synced')}`}
-            </p>
+            <button
+              type="button"
+              onClick={() => {
+                playLiquidTap('tap');
+                setPosterTank(activeTank);
+              }}
+              aria-label={t(lang, 'qr.viewPoster')}
+              title={t(lang, 'qr.viewPoster')}
+              className="lg-sub-pill ios-press flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full text-[#007AFF] dark:text-[#409CFF]"
+            >
+              <QrCode className="h-[19px] w-[19px]" strokeWidth={1.9} aria-hidden="true" />
+            </button>
+          </div>
 
-            {/* 3 Tactile Check-In Buttons */}
-            <div className="space-y-2 pt-1">
+          {/* Active Tank Card with Animated Vertical Liquid Wave Tank Gauge */}
+          <section className="ios-card lg-specular space-y-3.5 p-4">
+            {(() => {
+              const curLevel = activeTank.level || 'half';
+              const curMeta = QR_TANK_LEVEL_META[curLevel] || QR_TANK_LEVEL_META.half;
+              const tankPct = curLevel === 'full' ? 100 : curLevel === 'half' ? 50 : 0;
+              const fillVisualHeight = curLevel === 'full' ? 100 : curLevel === 'half' ? 52 : 6;
+              const fillGradient =
+                curLevel === 'full'
+                  ? 'linear-gradient(180deg, #34C759 0%, #248A3D 100%)'
+                  : curLevel === 'half'
+                    ? 'linear-gradient(180deg, #FFB340 0%, #C93400 100%)'
+                    : 'linear-gradient(180deg, #FF6961 0%, #D70015 100%)';
+              const waveFill =
+                curLevel === 'full' ? '#34C759' : curLevel === 'half' ? '#FFB340' : '#FF6961';
+
+              return (
+                <div className="flex items-center gap-3.5">
+                  {/* Rounded Vertical Liquid Wave Tank Vessel */}
+                  <div
+                    role="img"
+                    aria-label={`${activeTank.barangay} tank level ${tankPct}%`}
+                    className="relative h-[86px] w-[58px] shrink-0 overflow-hidden rounded-[16px] bg-[#0F2342]/[0.08] shadow-[inset_0_2px_6px_rgba(15,23,42,0.12)] ring-1 ring-black/[0.1] dark:bg-white/[0.08] dark:ring-white/[0.18]"
+                  >
+                    <div
+                      className="absolute inset-x-0 bottom-0 transition-all duration-500"
+                      style={{
+                        height: `${fillVisualHeight}%`,
+                        background: fillGradient,
+                        transitionTimingFunction: 'var(--lg-spring)',
+                      }}
+                    >
+                      {tankPct > 10 && (
+                        <div className="pointer-events-none absolute -top-[8px] left-0 h-[10px] w-[200%] overflow-hidden">
+                          <svg
+                            viewBox="0 0 120 12"
+                            preserveAspectRatio="none"
+                            className="lg-wave-slosh block h-full w-full"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M0 6 Q 15 0, 30 6 T 60 6 T 90 6 T 120 6 V 12 H 0 Z"
+                              fill={waveFill}
+                            />
+                          </svg>
+                        </div>
+                      )}
+                    </div>
+                    <span
+                      className={`relative z-10 flex h-full w-full items-center justify-center text-[13px] font-bold tabular-nums ${
+                        tankPct >= 50
+                          ? 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]'
+                          : 'text-[#121826] dark:text-white'
+                      }`}
+                    >
+                      <AnimatedNumber value={tankPct} />%
+                    </span>
+                  </div>
+
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="truncate text-[18px] leading-snug font-semibold tracking-[-0.015em] text-[#1C1C1E] dark:text-white">
+                        {activeTank.barangay}
+                      </h2>
+                      <span
+                        className={`mt-0.5 inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-semibold ${curMeta.textClass}`}
+                      >
+                        <span
+                          className={`h-[7px] w-[7px] rounded-full ${curMeta.dotClass}`}
+                          aria-hidden="true"
+                        />
+                        {t(lang, curMeta.shortLabelKey)}
+                      </span>
+                    </div>
+                    <p className="text-[12.5px] text-[#6C6C70] tabular-nums dark:text-[#98989D]">
+                      {activeTank.purok} · {activeTank.id} ·{' '}
+                      {activeTank.capacityLiters.toLocaleString()} L
+                    </p>
+                    <p className="text-[12px] text-[#8E8E93] tabular-nums">
+                      {activeTank.label} ·{' '}
+                      {t(lang, 'qr.lastUpdated', {
+                        time: formatTicketTime(activeTank.lastUpdated),
+                      })}
+                      {activeTank.syncState === 'pending' && ` · ${t(lang, 'sync.pending')}`}
+                      {activeTank.syncState === 'synced' && ` · ${t(lang, 'sync.synced')}`}
+                    </p>
+                    {fromDeepLink && initialTankId === activeTank.id && (
+                      <p className="text-[12px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
+                        {t(lang, 'qr.deepLinkBadge')}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* 3 Tactile Check-In Buttons (Active level de-emphasized with checkmark) */}
+            <div className="space-y-2 pt-0.5">
               {['full', 'half', 'empty'].map((lvl) => {
                 const meta = QR_TANK_LEVEL_META[lvl];
+                const isCurrent = activeTank.level === lvl;
                 return (
                   <button
                     key={lvl}
                     type="button"
+                    disabled={isCurrent}
+                    aria-pressed={isCurrent}
                     onClick={() => openTankPinModal(activeTank, lvl)}
-                    className={`ios-press h-[48px] w-full rounded-[14px] text-[15px] font-semibold ${meta.btnClass}`}
+                    className={`inline-flex h-[48px] w-full items-center justify-center gap-1.5 rounded-full text-[15px] font-semibold ${
+                      isCurrent
+                        ? 'lg-sub-pill cursor-default text-[#4E5B6E] opacity-80 dark:text-[#A1ACBD]'
+                        : `ios-press ${meta.btnClass} shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]`
+                    }`}
                   >
-                    {t(lang, meta.labelKey)}
+                    {isCurrent && (
+                      <Check className="h-4 w-4" strokeWidth={2.3} aria-hidden="true" />
+                    )}
+                    <span>
+                      {t(lang, meta.labelKey)}
+                      {isCurrent ? ` · ${t(lang, 'qr.currentBadge')}` : ''}
+                    </span>
                   </button>
                 );
               })}
@@ -754,20 +876,46 @@ export default function ReportView({
           {tankFeedback && (
             <div
               role="status"
-              className={`rounded-[12px] px-3.5 py-3 text-[13px] font-medium ${
+              className={`lg-reveal-up flex flex-wrap items-center justify-between gap-2 rounded-[16px] px-3.5 py-3 text-[13px] font-medium ${
                 tankFeedback.boosted
                   ? 'bg-[#D70015]/[0.1] text-[#D70015] dark:bg-[#FF453A]/[0.18] dark:text-[#FF6961]'
                   : 'bg-[#248A3D]/[0.1] text-[#248A3D] dark:bg-[#30D158]/[0.18] dark:text-[#30D158]'
               }`}
             >
-              <p>{tankFeedback.message}</p>
-              {tankFeedback.boosted && onGoToFairness && (
+              <div className="min-w-0 flex-1">
+                <p>{tankFeedback.message}</p>
+                {tankFeedback.boosted && onGoToFairness && (
+                  <button
+                    type="button"
+                    onClick={onGoToFairness}
+                    className="ios-press mt-1 text-[12.5px] font-semibold text-[#007AFF] dark:text-[#409CFF]"
+                  >
+                    {t(lang, 'qr.viewFairness')} ›
+                  </button>
+                )}
+              </div>
+              {tankUndo && (
                 <button
                   type="button"
-                  onClick={onGoToFairness}
-                  className="ios-press mt-2 text-[13px] font-semibold text-[#007AFF] dark:text-[#0A84FF]"
+                  onClick={() => {
+                    onUpdateTankLevelWithPin(
+                      tankUndo.tankId,
+                      tankUndo.prevLevel,
+                      tankUndo.pin
+                    );
+                    playLiquidTap('tap');
+                    setTankFeedback({
+                      boosted: false,
+                      message: t(lang, 'qr.undoneToast', {
+                        id: tankUndo.tankId,
+                        level: t(lang, QR_TANK_LEVEL_META[tankUndo.prevLevel].shortLabelKey),
+                      }),
+                    });
+                    setTankUndo(null);
+                  }}
+                  className="lg-sub-pill ios-press min-h-[34px] shrink-0 rounded-full px-3 text-[12.5px] font-semibold text-[#121826] dark:text-white"
                 >
-                  {t(lang, 'qr.viewFairness')} ›
+                  {t(lang, 'qr.undoBtn')}
                 </button>
               )}
             </div>
@@ -873,19 +1021,24 @@ export default function ReportView({
               </span>
             </p>
             <form onSubmit={handleConfirmTankPin} className="mt-4 space-y-3">
-              <input
-                type="password"
-                inputMode="numeric"
-                maxLength={4}
-                autoFocus
-                value={tankPin}
-                onChange={(e) => {
-                  setTankPin(e.target.value.replace(/\D/g, '').slice(0, 4));
-                  setTankPinError('');
-                }}
-                placeholder="••••"
-                className="ios-input min-h-[54px] w-full bg-white text-center text-[24px] font-semibold tracking-[0.45em] tabular-nums dark:bg-[#2C2C2E]"
-              />
+              <div
+                key={tankShakeTick}
+                className={tankShakeTick > 0 && tankPinError ? 'lg-shake-x' : ''}
+              >
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={4}
+                  autoFocus
+                  value={tankPin}
+                  onChange={(e) => {
+                    setTankPin(e.target.value.replace(/\D/g, '').slice(0, 4));
+                    setTankPinError('');
+                  }}
+                  placeholder="••••"
+                  className="ios-input min-h-[54px] w-full bg-white text-center text-[24px] font-semibold tracking-[0.45em] tabular-nums dark:bg-[#2C2C2E]"
+                />
+              </div>
               {tankPinError && (
                 <p className="text-[13px] font-medium text-[#D70015] dark:text-[#FF453A]">
                   {tankPinError}
@@ -922,7 +1075,7 @@ function MySubmittedTickets({ tickets, lang }) {
 
       {tickets.length === 0 ? (
         <div className="ios-card px-4 py-6 text-center text-[14px] text-[#6C6C70] dark:text-[#98989D]">
-          {t(lang, 'ticket.empty')}
+          <span className="lg-idle-float inline-block">{t(lang, 'ticket.empty')}</span>
         </div>
       ) : (
         <div className="ios-grouped">

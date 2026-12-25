@@ -13,6 +13,7 @@ import {
 import { BARANGAY_CATALOG } from '../data/catbaloganData.js';
 import { t } from '../data/i18n.js';
 import { buildReqSms } from '../utils/smsProtocol.js';
+import { playLiquidTap } from '../utils/liquidSound.js';
 import SmsFallbackCard from './SmsFallbackCard.jsx';
 
 function formatCooldown(remainingMinutes, lang) {
@@ -40,6 +41,7 @@ export default function RequestWaterModal({
   const [accessType, setAccessType] = useState('roadside');
   const [severity, setSeverity] = useState('dry_24h');
   const [errorMsg, setErrorMsg] = useState('');
+  const [shakeTick, setShakeTick] = useState(0);
   const [result, setResult] = useState(null);
 
   useEffect(() => {
@@ -75,6 +77,8 @@ export default function RequestWaterModal({
     const cleanPurok = purok.trim();
     if (!cleanPurok) {
       setErrorMsg(t(lang, 'req.missingPurok'));
+      setShakeTick((n) => n + 1);
+      playLiquidTap('error');
       return;
     }
 
@@ -93,10 +97,13 @@ export default function RequestWaterModal({
           time: formatCooldown(res.remainingMinutes, lang),
         })
       );
+      setShakeTick((n) => n + 1);
+      playLiquidTap('error');
       return;
     }
 
     if (res.ok) {
+      playLiquidTap('confirm');
       setResult(res);
     }
   };
@@ -140,11 +147,13 @@ export default function RequestWaterModal({
 
         {result ? (
           <div className="ios-card space-y-4 p-6 text-center">
-            <CheckCircle2
-              className="mx-auto h-12 w-12 text-[#248A3D] dark:text-[#30D158]"
-              strokeWidth={1.6}
-              aria-hidden="true"
-            />
+            <span className="lg-pop-burst mx-auto inline-flex rounded-full text-[#248A3D] dark:text-[#30D158]">
+              <CheckCircle2
+                className="h-12 w-12"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
+            </span>
             <div>
               <h3 className="text-[19px] font-semibold tracking-[-0.015em] text-[#1C1C1E] dark:text-white">
                 {t(lang, 'req.successTitle')}
@@ -352,8 +361,9 @@ export default function RequestWaterModal({
 
             {errorMsg && (
               <div
+                key={shakeTick}
                 role="alert"
-                className="flex items-start gap-2 rounded-[14px] bg-[#D70015]/[0.09] px-3.5 py-2.5 text-[13px] font-medium text-[#D70015] dark:bg-[#FF453A]/[0.16] dark:text-[#FF6961]"
+                className="lg-shake-x flex items-start gap-2 rounded-[14px] bg-[#D70015]/[0.09] px-3.5 py-2.5 text-[13px] font-medium text-[#D70015] dark:bg-[#FF453A]/[0.16] dark:text-[#FF6961]"
               >
                 <AlertCircle
                   className="mt-0.5 h-4 w-4 shrink-0"

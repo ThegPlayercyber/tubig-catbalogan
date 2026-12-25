@@ -46,6 +46,8 @@ import {
   computeRationingSitRep,
 } from '../utils/impactMetrics.js';
 import LiquidSegmentedControl from './LiquidSegmentedControl.jsx';
+import AnimatedNumber from './AnimatedNumber.jsx';
+import { playLiquidTap } from '../utils/liquidSound.js';
 
 function resizeProofPhoto(file) {
   return new Promise((resolve, reject) => {
@@ -108,6 +110,7 @@ export default function DispatcherView({
   });
   const [gatePin, setGatePin] = useState('');
   const [gateError, setGateError] = useState('');
+  const [gateShakeTick, setGateShakeTick] = useState(0);
 
   const [dispTab, setDispTab] = useState('fleet');
   const [expandedTruckId, setExpandedTruckId] = useState(null);
@@ -179,8 +182,11 @@ export default function DispatcherView({
     e.preventDefault();
     if (gatePin.trim() !== DISPATCHER_PIN) {
       setGateError(t(lang, 'disp.gateInvalid'));
+      setGateShakeTick((n) => n + 1);
+      playLiquidTap('error');
       return;
     }
+    playLiquidTap('confirm');
     setUnlocked(true);
     setGatePin('');
     setGateError('');
@@ -333,21 +339,26 @@ export default function DispatcherView({
           </p>
 
           <form onSubmit={handleUnlock} className="mt-4 space-y-3">
-            <input
-              id="dispatcher-pin-input"
-              type="password"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={4}
-              value={gatePin}
-              onChange={(e) => {
-                setGatePin(e.target.value.replace(/\D/g, '').slice(0, 4));
-                setGateError('');
-              }}
-              placeholder="••••"
-              aria-label={t(lang, 'disp.gateLabel')}
-              className="ios-input min-h-[54px] w-full text-center text-[24px] font-semibold tracking-[0.45em] tabular-nums"
-            />
+            <div
+              key={gateShakeTick}
+              className={gateShakeTick > 0 && gateError ? 'lg-shake-x' : ''}
+            >
+              <input
+                id="dispatcher-pin-input"
+                type="password"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={4}
+                value={gatePin}
+                onChange={(e) => {
+                  setGatePin(e.target.value.replace(/\D/g, '').slice(0, 4));
+                  setGateError('');
+                }}
+                placeholder="••••"
+                aria-label={t(lang, 'disp.gateLabel')}
+                className="ios-input min-h-[54px] w-full text-center text-[24px] font-semibold tracking-[0.45em] tabular-nums"
+              />
+            </div>
 
             {gateError && (
               <p role="alert" className="text-[13px] font-medium text-[#D70015] dark:text-[#FF453A]">
@@ -1106,7 +1117,7 @@ export default function DispatcherView({
                   {t(lang, 'impact.totalLiters')}
                 </p>
                 <p className="mt-0.5 text-[20px] font-bold text-[#007AFF] dark:text-[#0A84FF]">
-                  {sitRep.totalLiters.toLocaleString()} L
+                  <AnimatedNumber value={sitRep.totalLiters} /> L
                 </p>
               </div>
               <div className="lg-sub-pill rounded-[14px] p-3">
@@ -1114,7 +1125,7 @@ export default function DispatcherView({
                   {t(lang, 'impact.totalContainers')}
                 </p>
                 <p className="mt-0.5 text-[20px] font-bold text-[#1C1C1E] dark:text-white">
-                  {sitRep.totalContainers.toLocaleString()}
+                  <AnimatedNumber value={sitRep.totalContainers} />
                 </p>
               </div>
               <div className="lg-sub-pill rounded-[14px] p-3">
@@ -1122,7 +1133,7 @@ export default function DispatcherView({
                   {t(lang, 'impact.verifiedDrops')}
                 </p>
                 <p className="mt-0.5 text-[18px] font-bold text-[#248A3D] dark:text-[#30D158]">
-                  {sitRep.verifiedDrops} / {sitRep.totalDrops}
+                  <AnimatedNumber value={sitRep.verifiedDrops} /> / {sitRep.totalDrops}
                 </p>
               </div>
               <div className="lg-sub-pill rounded-[14px] p-3">
@@ -1131,11 +1142,11 @@ export default function DispatcherView({
                 </p>
                 <p className="mt-0.5 text-[18px] font-bold text-[#1C1C1E] dark:text-white">
                   <span className="text-[#248A3D] dark:text-[#30D158]">
-                    {sitRep.totalConfirmedYes}
+                    <AnimatedNumber value={sitRep.totalConfirmedYes} />
                   </span>
                   {' / '}
                   <span className="text-[#D70015] dark:text-[#FF453A]">
-                    {sitRep.totalDisputedNo}
+                    <AnimatedNumber value={sitRep.totalDisputedNo} />
                   </span>
                 </p>
               </div>
@@ -1166,7 +1177,7 @@ export default function DispatcherView({
                       </div>
                       <div className="h-[6px] w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.14]">
                         <div
-                          className="h-full rounded-full"
+                          className="lg-progress-fill h-full rounded-full"
                           style={{
                             width: `${Math.max(ag.liters > 0 ? 4 : 0, pct)}%`,
                             backgroundColor: meta.truckColor,

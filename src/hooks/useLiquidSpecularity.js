@@ -1,4 +1,8 @@
 import { useEffect } from 'react';
+import {
+  MOTION_CHANGE_EVENT,
+  isReducedMotionActive,
+} from '../utils/motionPrefs.js';
 
 /**
  * Live Specular Light Vector (Apple iOS 26 Pillar 2):
@@ -10,17 +14,10 @@ export function useLiquidSpecularity(containerRef) {
     const node = containerRef?.current;
     if (!node || typeof window === 'undefined') return undefined;
 
-    try {
-      if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
-        return undefined;
-      }
-    } catch {
-      // Ignore matchMedia errors.
-    }
-
     let rafId = 0;
     let targetX = 28;
     let targetY = 12;
+    let reducedMotion = isReducedMotionActive();
 
     const commit = () => {
       rafId = 0;
@@ -29,6 +26,7 @@ export function useLiquidSpecularity(containerRef) {
     };
 
     const schedule = (xPct, yPct) => {
+      if (reducedMotion) return;
       targetX = Math.max(4, Math.min(96, xPct));
       targetY = Math.max(2, Math.min(96, yPct));
       if (!rafId) {
@@ -52,12 +50,18 @@ export function useLiquidSpecularity(containerRef) {
       schedule(xPct, yPct);
     };
 
+    const onMotionChange = () => {
+      reducedMotion = isReducedMotionActive();
+    };
+
     node.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener(MOTION_CHANGE_EVENT, onMotionChange);
 
     return () => {
       node.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener(MOTION_CHANGE_EVENT, onMotionChange);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [containerRef]);

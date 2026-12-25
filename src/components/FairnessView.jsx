@@ -8,8 +8,10 @@ import {
 } from 'lucide-react';
 import { ACCESS_TYPE_META, FLEET_META } from '../data/appConfig.js';
 import { t } from '../data/i18n.js';
+import { playLiquidTap } from '../utils/liquidSound.js';
 import PinVerifyModal from './PinVerifyModal.jsx';
 import LiquidSegmentedControl from './LiquidSegmentedControl.jsx';
+import AnimatedNumber from './AnimatedNumber.jsx';
 
 function formatDateTime(iso) {
   try {
@@ -53,7 +55,7 @@ export default function FairnessView({
   );
 
   return (
-    <main className="flex-1 space-y-4 px-4 pt-2.5 pb-40">
+    <main className="lg-tab-enter flex-1 space-y-4 px-4 pt-2.5 pb-44">
       {/* True iOS Sliding Liquid Glass Segmented Control */}
       <LiquidSegmentedControl
         ariaLabel={t(lang, 'fair.title')}
@@ -75,7 +77,7 @@ export default function FairnessView({
           {rankedRequests.length === 0 ? (
             <div className="ios-card px-4 py-10 text-center">
               <CheckCircle2
-                className="mx-auto mb-2 h-7 w-7 text-[#248A3D] dark:text-[#30D158]"
+                className="lg-idle-float mx-auto mb-2 h-7 w-7 text-[#248A3D] dark:text-[#30D158]"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
@@ -117,7 +119,7 @@ export default function FairnessView({
 
                       <div className="shrink-0 text-right tabular-nums">
                         <span className={`block text-[22px] leading-none font-bold ${scoreColor}`}>
-                          {score}
+                          <AnimatedNumber value={score} />
                         </span>
                         <span className="mt-0.5 block text-[11px] font-normal text-[#8E8E93]">
                           / 100
@@ -188,7 +190,7 @@ export default function FairnessView({
               {t(lang, 'fair.historyHeading')}
             </h2>
             <span className="text-[13px] font-normal text-[#6C6C70] tabular-nums dark:text-[#98989D]">
-              {totalLiters.toLocaleString()} L · {filteredHistory.length}
+              <AnimatedNumber value={totalLiters} /> L · {filteredHistory.length}
             </span>
           </div>
 
@@ -288,10 +290,13 @@ export default function FairnessView({
                         <button
                           type="button"
                           aria-pressed={myVote === 'yes'}
-                          onClick={() => onVoteDelivery?.(item.id, 'yes')}
+                          onClick={() => {
+                            if (myVote !== 'yes') playLiquidTap('confirm');
+                            onVoteDelivery?.(item.id, 'yes');
+                          }}
                           className={`ios-press inline-flex min-h-[34px] items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold ${
                             myVote === 'yes'
-                              ? 'bg-[#248A3D] text-white dark:bg-[#30D158] dark:text-black'
+                              ? 'lg-pop-burst bg-[#248A3D] text-white dark:bg-[#30D158] dark:text-black'
                               : 'lg-sub-pill text-[#121826] dark:text-white'
                           }`}
                         >
