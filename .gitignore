@@ -1,0 +1,15 @@
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+
+# Environment variables & secrets (keep .env.example committed)
+.env
+.env.*
+!.env.example
+
+# OS / editor / logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
